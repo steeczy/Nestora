@@ -1,11 +1,790 @@
-@import 'tailwindcss';
+/*
+ * Nestora — satu-satunya framework CSS adalah Bootstrap.
+ *
+ * Token warna Nestora dipertahankan dari prototipe dan dipetakan ke variabel
+ * Bootstrap agar komponen bawaan mengikuti palet yang sama.
+ */
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+@import 'bootstrap/dist/css/bootstrap.min.css';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+:root {
+    --nestora-ink: #202522;
+    --nestora-paper: #f5f6f3;
+    --nestora-sage: #809482;
+    --nestora-sage-soft: #e4ebe4;
+    --nestora-sage-deep: #3d5243;
+    --nestora-beige: #e7e2d8;
+    --nestora-line: #e5e8e4;
+
+    /* Token tambahan untuk landing page publik */
+    --nestora-forest: #344B38;
+    --nestora-deep-sage: #536B56;
+    --nestora-warm-ivory: #F6F1E8;
+    --nestora-soft-white: #FFFDF8;
+    --nestora-terracotta: #C77B5C;
+    --nestora-butter: #E8CF91;
+    --nestora-espresso: #463B34;
+
+    --bs-body-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --bs-body-color: var(--nestora-ink);
+    --bs-body-bg: var(--nestora-paper);
+    --bs-border-color: var(--nestora-line);
+}
+
+body {
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
+.btn-nestora {
+    background: var(--nestora-ink);
+    color: #fff;
+    border-color: var(--nestora-ink);
+}
+
+.btn-nestora:hover,
+.btn-nestora:focus {
+    background: #3f4642;
+    border-color: #3f4642;
+    color: #fff;
+}
+
+.btn-outline-nestora {
+    border-color: var(--nestora-line);
+    color: var(--nestora-ink);
+    background: #fff;
+}
+
+.btn-outline-nestora:hover {
+    border-color: var(--nestora-ink);
+    color: var(--nestora-ink);
+    background: #f9faf8;
+}
+
+.card {
+    border-color: var(--nestora-line);
+    border-radius: .75rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--nestora-sage);
+    box-shadow: 0 0 0 .2rem rgba(128, 148, 130, .25);
+}
+
+.label-mono {
+    font-size: .6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #707873;
+}
+
+.badge-soft-sage {
+    background: var(--nestora-sage-soft);
+    color: var(--nestora-sage-deep);
+}
+
+.badge-soft-beige {
+    background: var(--nestora-beige);
+    color: #5c533f;
+}
+
+.brand-mark {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .75rem;
+    background: var(--nestora-ink);
+    color: #fff;
+    font-weight: 700;
+}
+
+.sidebar {
+    width: 16rem;
+    border-right: 1px solid var(--nestora-line);
+    background: #fff;
+}
+
+.sidebar .nav-link {
+    color: #3f4642;
+    border-radius: .5rem;
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.sidebar .nav-link.active {
+    background: var(--nestora-ink);
+    color: #fff;
+}
+
+.sidebar .nav-link:hover:not(.active) {
+    background: #f1f2ef;
+}
+
+:focus-visible {
+    outline: 2px solid var(--nestora-sage);
+    outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * Landing Page Publik Nestora
+ * Scope di bawah .nestora-public agar tidak memengaruhi login/dashboard.
+ * -------------------------------------------------------------------------- */
+.nestora-public {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: var(--nestora-espresso);
+    background: var(--nestora-warm-ivory);
+    overflow-x: clip;
+}
+
+.nestora-public #tentang,
+.nestora-public #kamar,
+.nestora-public #kontak {
+    scroll-margin-top: 5.5rem;
+}
+
+/* Tipografi */
+.nestora-public .public-section-label {
+    font-size: .6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--nestora-deep-sage);
+}
+
+.nestora-public .public-section-title {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    color: var(--nestora-espresso);
+    line-height: 1.15;
+}
+
+.nestora-public .public-body-text {
+    color: #5e524a;
+    line-height: 1.7;
+}
+
+.nestora-public .public-body-small {
+    color: #6f635a;
+    line-height: 1.6;
+}
+
+/* Navbar */
+.public-navbar {
+    transition: background-color 250ms ease, box-shadow 250ms ease, color 250ms ease;
+    background: transparent;
+    color: #fff;
+}
+
+.public-navbar.scrolled {
+    background: var(--nestora-soft-white);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .06);
+    color: var(--nestora-espresso);
+}
+
+.public-navbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+@media (min-width: 992px) {
+    .public-navbar-inner {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+    }
+
+    .public-logo {
+        justify-self: start;
+    }
+}
+
+.public-logo {
+    color: currentColor;
+}
+
+.public-logo-mark {
+    width: 2.25rem;
+    height: auto;
+    display: block;
+}
+
+@media (min-width: 992px) {
+    .public-logo-mark {
+        width: 2.75rem;
+    }
+}
+
+.public-logo-footer .public-logo-mark {
+    width: 2.25rem;
+}
+
+.public-logo-text {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: 1.0625rem;
+    letter-spacing: .22em;
+    line-height: 1;
+}
+
+/* Jarak antarmenu: ~30px desktop, mengikuti proporsi The Henson. */
+.public-nav-menu {
+    column-gap: 1.875rem;
+    row-gap: .25rem;
+}
+
+.public-nav-link {
+    color: currentColor;
+    text-decoration: none;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: .9375rem;
+    font-weight: 500;
+    letter-spacing: .005em;
+    line-height: 1.5;
+    padding: .375rem .125rem;
+    border-bottom: 1px solid transparent;
+    transition: border-color 220ms ease, opacity 220ms ease;
+}
+
+.public-nav-link:hover,
+.public-nav-link:focus-visible {
+    border-bottom-color: currentColor;
+}
+
+@media (min-width: 1400px) {
+    .public-nav-menu {
+        column-gap: 2.25rem;
+    }
+
+    .public-nav-link {
+        font-size: 1rem;
+    }
+}
+
+.public-nav-login-mobile {
+    margin-top: .75rem;
+    align-self: flex-start;
+}
+
+.public-menu-toggle {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    background: transparent;
+    color: currentColor;
+}
+
+.public-menu-toggle span {
+    display: block;
+    width: 1.5rem;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.public-menu-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.public-menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+}
+
+.public-menu-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+.public-nav-menu.mobile-open {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .5rem;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--nestora-soft-white);
+    color: var(--nestora-espresso);
+    padding: 1rem var(--bs-gutter-x, .75rem) 1.25rem;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, .08);
+}
+
+.public-nav-menu.mobile-open .public-nav-link {
+    font-size: .9375rem;
+    padding: .625rem .25rem;
+}
+
+/* Tombol */
+.btn-public-primary {
+    background: var(--nestora-deep-sage);
+    color: #fff;
+    border: 1px solid var(--nestora-deep-sage);
+    font-weight: 500;
+    transition: background-color 200ms ease, border-color 200ms ease, transform 150ms ease;
+}
+
+.btn-public-primary:hover,
+.btn-public-primary:focus {
+    background: var(--nestora-forest);
+    border-color: var(--nestora-forest);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.btn-public-outline {
+    background: transparent;
+    color: currentColor;
+    border: 1px solid currentColor;
+    font-weight: 500;
+}
+
+.btn-public-outline:hover,
+.btn-public-outline:focus {
+    background: #fff;
+    border-color: #fff;
+    color: var(--nestora-forest);
+}
+
+.public-navbar.scrolled .btn-public-outline:hover,
+.public-navbar.scrolled .btn-public-outline:focus,
+.public-nav-menu.mobile-open .btn-public-outline:hover,
+.public-nav-menu.mobile-open .btn-public-outline:focus {
+    background: var(--nestora-espresso);
+    border-color: var(--nestora-espresso);
+    color: #fff;
+}
+
+.btn-public-outline-light {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .5);
+    font-weight: 500;
+}
+
+.btn-public-outline-light:hover,
+.btn-public-outline-light:focus {
+    background: #fff;
+    color: var(--nestora-forest);
+}
+
+/* Hero */
+.public-hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    height: 100vh;
+    height: 100svh;
+    padding-top: 5rem;
+    padding-bottom: 0;
+    color: #fff;
+    text-align: center;
+}
+
+.public-hero-bg,
+.public-hero-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.public-hero-bg {
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+.public-hero-overlay {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .35) 50%, rgba(0, 0, 0, .55) 100%);
+}
+
+.public-hero-title {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    font-size: clamp(3.15rem, 11.5vw, 9.75rem);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    line-height: .95;
+    margin-bottom: 1.125rem;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, .38);
+}
+
+@media (min-width: 360px) {
+    .public-hero-title {
+        white-space: nowrap;
+    }
+}
+
+.public-hero-tagline {
+    font-size: clamp(1rem, 2.5vw, 1.375rem);
+    margin-bottom: 2rem;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .35);
+}
+
+/* Panel pencarian */
+.public-search-panel {
+    background: var(--nestora-soft-white);
+    color: var(--nestora-espresso);
+    max-width: 56rem;
+    margin: 0 auto;
+}
+
+.public-label {
+    font-size: .6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #6f635a;
+}
+
+.public-search-panel .form-select,
+.public-search-panel .form-select:focus {
+    background-color: #fff;
+    color: var(--nestora-espresso);
+    font-size: .9375rem;
+    border-radius: .5rem;
+}
+
+/* Section umum */
+.public-section {
+    padding: 4.5rem 0;
+}
+
+.public-section:nth-child(even) {
+    background: var(--nestora-warm-ivory);
+}
+
+.public-section:nth-child(odd) {
+    background: var(--nestora-soft-white);
+}
+
+.public-img-rounded {
+    border-radius: 1.25rem;
+}
+
+.public-img-rounded img {
+    height: 100%;
+    min-height: 20rem;
+    object-fit: cover;
+}
+
+.public-link {
+    color: var(--nestora-deep-sage);
+    font-weight: 500;
+    font-size: .875rem;
+    text-decoration: none;
+}
+
+.public-link:hover,
+.public-link:focus {
+    color: var(--nestora-forest);
+}
+
+.public-link-disabled {
+    color: #9a918a;
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: .65;
+}
+
+.public-link-disabled:hover,
+.public-link-disabled:focus {
+    color: #9a918a;
+    text-decoration: none;
+}
+
+.public-about-watermark {
+    position: absolute;
+    right: -2rem;
+    bottom: 1.5rem;
+    color: var(--nestora-espresso);
+    opacity: .06;
+    pointer-events: none;
+}
+
+.public-watermark-svg {
+    width: 15rem;
+    height: auto;
+}
+
+/* Kartu kamar */
+.public-room-card {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.public-room-card:hover,
+.public-room-card:focus-within {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .08) !important;
+}
+
+.public-room-img {
+    height: 14rem;
+}
+
+.public-room-img img {
+    object-fit: cover;
+}
+
+.public-room-badge {
+    background: var(--nestora-deep-sage);
+    color: #fff;
+    font-size: .6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: .35rem .75rem;
+    border-radius: 2rem;
+}
+
+.public-room-action {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--nestora-forest);
+    color: #fff;
+    border: 0;
+    transition: background-color 200ms ease;
+}
+
+.public-room-action:hover:not(:disabled),
+.public-room-action:focus:not(:disabled) {
+    background: var(--nestora-deep-sage);
+}
+
+.public-room-action:disabled {
+    background: #b0a89f;
+    cursor: not-allowed;
+    opacity: .8;
+}
+
+.public-price-chip {
+    display: inline-block;
+    background: var(--nestora-sage-soft);
+    color: var(--nestora-sage-deep);
+    font-size: .8125rem;
+    font-weight: 500;
+    padding: .35rem .7rem;
+    border-radius: 2rem;
+}
+
+/* Empty state */
+.public-empty-state {
+    background: var(--nestora-soft-white);
+    border: 1px dashed var(--nestora-line);
+}
+
+.public-empty-icon {
+    width: 4rem;
+    height: 4rem;
+    background: var(--nestora-sage-soft);
+    color: var(--nestora-sage-deep);
+}
+
+/* Fasilitas */
+.public-facility-item {
+    background: var(--nestora-soft-white);
+    border: 1px solid var(--nestora-line);
+}
+
+.public-facility-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--nestora-sage-soft);
+    color: var(--nestora-sage-deep);
+}
+
+/* Cara pemesanan */
+.public-step-card {
+    transition: transform 200ms ease;
+}
+
+.public-step-card:hover {
+    transform: translateY(-3px);
+}
+
+.public-step-number {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    font-size: 1.75rem;
+    color: var(--nestora-sage);
+    line-height: 1;
+}
+
+/* FAQ */
+.public-faq-card {
+    background: #EFE7DA;
+}
+
+.public-faq-button {
+    font-weight: 500;
+    color: var(--nestora-espresso);
+    padding: 1.25rem 0;
+    font-size: 1rem;
+}
+
+.public-faq-button:not(.collapsed) {
+    color: var(--nestora-deep-sage);
+}
+
+.public-faq .accordion-body {
+    color: #5e524a;
+}
+
+/* Closing brand reveal — adaptasi emblem The Henson dengan mark Nestora. */
+.public-closing-band {
+    background: var(--nestora-forest);
+    padding: 5.5rem 0 3rem;
+}
+
+.public-closing-mark {
+    color: var(--nestora-warm-ivory);
+    opacity: 1;
+}
+
+.public-closing-svg {
+    width: clamp(5.5rem, 9vw, 8rem);
+    height: auto;
+    display: block;
+    overflow: visible;
+}
+
+/* Stroke drawing: pathLength="1" membuat dasharray 1 setara keliling goresan. */
+.public-closing-mark .public-brand-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+}
+
+.public-closing-mark.is-pending .public-brand-stroke {
+    stroke-dashoffset: 1;
+}
+
+.public-closing-mark.is-visible .public-brand-stroke {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1150ms cubic-bezier(.4, 0, .2, 1);
+}
+
+.public-closing-mark.is-visible .public-brand-stroke:nth-of-type(1) {
+    transition-delay: 80ms;
+}
+
+.public-closing-mark.is-visible .public-brand-stroke:nth-of-type(2) {
+    transition-delay: 420ms;
+}
+
+.public-closing-mark.is-visible .public-brand-stroke:nth-of-type(3) {
+    transition-delay: 620ms;
+}
+
+.public-closing-mark {
+    transform-origin: center;
+    transition: opacity 700ms ease, transform 900ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.public-closing-mark.is-pending {
+    opacity: 0;
+    transform: scale(.96);
+}
+
+.public-closing-mark.is-visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.public-footer {
+    background: var(--nestora-forest);
+    color: rgba(255, 255, 255, .85);
+}
+
+.public-logo-footer {
+    color: #fff;
+}
+
+.public-footer-tagline {
+    font-size: .875rem;
+    color: rgba(255, 255, 255, .65);
+}
+
+.public-footer-label {
+    font-size: .6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: rgba(255, 255, 255, .7);
+}
+
+.public-footer-link {
+    color: rgba(255, 255, 255, .85);
+    text-decoration: none;
+    font-size: .875rem;
+    transition: color 200ms ease;
+}
+
+.public-footer-link:hover,
+.public-footer-link:focus {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.public-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, .15);
+    color: rgba(255, 255, 255, .55);
+}
+
+/* Responsif */
+@media (max-width: 991.98px) {
+    .public-nav-link {
+        font-size: .875rem;
+    }
+
+    .public-hero {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding-top: 5.25rem;
+        padding-bottom: 0;
+    }
+
+    .public-section {
+        padding: 3rem 0;
+    }
+
+    .public-room-img {
+        height: 12rem;
+    }
+
+    .public-closing-band {
+        padding: 3.5rem 0 2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .public-navbar,
+    .btn-public-primary,
+    .public-nav-link,
+    .public-room-card,
+    .public-step-card,
+    .public-closing-mark {
+        transition: none;
+    }
+
+    .btn-public-primary:hover,
+    .public-room-card:hover,
+    .public-step-card:hover,
+    .public-closing-mark.is-pending {
+        opacity: 1;
+        transform: none;
+    }
+
+    .public-closing-mark .public-brand-stroke,
+    .public-closing-mark.is-pending .public-brand-stroke {
+        stroke-dashoffset: 0;
+        transition: none;
+    }
 }

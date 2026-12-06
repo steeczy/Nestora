@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
+use App\Enums\StatusUser;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -30,7 +32,20 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => Role::Penghuni,
+            'status' => StatusUser::Aktif,
+            'no_hp' => fake()->numerify('08##########'),
         ];
+    }
+
+    /**
+     * Indicate that the user is a Pengelola Kost.
+     */
+    public function pengelola(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Pengelola,
+        ]);
     }
 
     /**
