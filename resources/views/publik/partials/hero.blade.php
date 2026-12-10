@@ -14,39 +14,79 @@
         </a>
     </div>
 
-    <div class="container position-relative z-1 pb-4 pb-lg-5">
+    <div class="container position-relative z-2 pb-4 pb-lg-5">
         <div class="public-search-panel rounded-4 p-3 p-lg-4 shadow-sm">
             <form method="GET" action="{{ route('beranda') }}#kamar" class="row g-3 align-items-end">
                 <div class="col-12 col-md-4">
-                    <label for="periode" class="public-label d-block mb-2">Jenis Sewa</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-0 ps-3 pe-0">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#536B56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        </span>
-                        <select id="periode" name="periode" class="form-select border-0 shadow-none ps-2">
-                            <option value="" {{ $filterPeriode === null || $filterPeriode === '' ? 'selected' : '' }}>Semua Periode</option>
-                            <option value="harian" {{ $filterPeriode === 'harian' ? 'selected' : '' }}>Harian</option>
-                            <option value="mingguan" {{ $filterPeriode === 'mingguan' ? 'selected' : '' }}>Mingguan</option>
-                            <option value="bulanan" {{ $filterPeriode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
-                        </select>
+                    <div class="public-field">
+                        <span id="periode-label" class="public-label d-block mb-2">Jenis Sewa</span>
+
+                        <div class="public-dropdown" data-dropdown>
+                            <select id="periode" name="periode" class="public-select-native" aria-labelledby="periode-label">
+                                <option value="" {{ $filterPeriode === null || $filterPeriode === '' ? 'selected' : '' }}>Semua Periode</option>
+                                <option value="harian" {{ $filterPeriode === 'harian' ? 'selected' : '' }}>Harian</option>
+                                <option value="mingguan" {{ $filterPeriode === 'mingguan' ? 'selected' : '' }}>Mingguan</option>
+                                <option value="bulanan" {{ $filterPeriode === 'bulanan' ? 'selected' : '' }}>Bulanan</option>
+                            </select>
+
+                            <button type="button" class="public-dropdown-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="periode-menu" aria-labelledby="periode-label periode-value" hidden>
+                                <span class="public-dropdown-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><line x1="16" y1="2.5" x2="16" y2="6.5"/><line x1="8" y1="2.5" x2="8" y2="6.5"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </span>
+                                <span id="periode-value" class="public-dropdown-value">Semua Periode</span>
+                                <span class="public-dropdown-chevron" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                                </span>
+                            </button>
+
+                            <ul id="periode-menu" class="public-dropdown-menu" role="listbox" aria-labelledby="periode-label" tabindex="-1" hidden>
+                                @foreach (['' => 'Semua Periode', 'harian' => 'Harian', 'mingguan' => 'Mingguan', 'bulanan' => 'Bulanan'] as $nilai => $teks)
+                                    <li id="periode-opt-{{ $loop->index }}" class="public-dropdown-option" role="option"
+                                        data-value="{{ $nilai }}"
+                                        aria-selected="{{ (string) $filterPeriode === (string) $nilai ? 'true' : 'false' }}">{{ $teks }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
                 </div>
+
                 <div class="col-12 col-md-4">
-                    <label for="tipe" class="public-label d-block mb-2">Tipe Kamar</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-0 ps-3 pe-0">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#536B56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                        </span>
-                        <select id="tipe" name="tipe" class="form-select border-0 shadow-none ps-2">
-                            <option value="" {{ $filterTipe === null || $filterTipe === '' ? 'selected' : '' }}>Semua Tipe</option>
-                            @foreach ($tipeList as $tipe)
-                                <option value="{{ $tipe }}" {{ $filterTipe === $tipe ? 'selected' : '' }}>{{ $tipe }}</option>
-                            @endforeach
-                        </select>
+                    <div class="public-field">
+                        <span id="tipe-label" class="public-label d-block mb-2">Tipe Kamar</span>
+
+                        <div class="public-dropdown" data-dropdown>
+                            <select id="tipe" name="tipe" class="public-select-native" aria-labelledby="tipe-label">
+                                <option value="" {{ $filterTipe === null || $filterTipe === '' ? 'selected' : '' }}>Semua Tipe</option>
+                                @foreach ($tipeList as $tipe)
+                                    <option value="{{ $tipe }}" {{ $filterTipe === $tipe ? 'selected' : '' }}>{{ $tipe }}</option>
+                                @endforeach
+                            </select>
+
+                            <button type="button" class="public-dropdown-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="tipe-menu" aria-labelledby="tipe-label tipe-value" hidden>
+                                <span class="public-dropdown-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5V19"/><path d="M21 19v-5a2.5 2.5 0 0 0-2.5-2.5h-13A2.5 2.5 0 0 0 3 14v5"/><path d="M3 19h18"/><path d="M7 11.5V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3.5"/></svg>
+                                </span>
+                                <span id="tipe-value" class="public-dropdown-value">Semua Tipe</span>
+                                <span class="public-dropdown-chevron" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                                </span>
+                            </button>
+
+                            <ul id="tipe-menu" class="public-dropdown-menu" role="listbox" aria-labelledby="tipe-label" tabindex="-1" hidden>
+                                <li id="tipe-opt-0" class="public-dropdown-option" role="option" data-value=""
+                                    aria-selected="{{ $filterTipe === null || $filterTipe === '' ? 'true' : 'false' }}">Semua Tipe</li>
+                                @foreach ($tipeList as $tipe)
+                                    <li id="tipe-opt-{{ $loop->index + 1 }}" class="public-dropdown-option" role="option"
+                                        data-value="{{ $tipe }}"
+                                        aria-selected="{{ $filterTipe === $tipe ? 'true' : 'false' }}">{{ $tipe }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
                 </div>
+
                 <div class="col-12 col-md-4">
-                    <button type="submit" class="btn btn-public-primary w-100 rounded-3 py-2">
+                    <button type="submit" class="btn btn-public-primary w-100 rounded-3 py-2 public-search-submit">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                         Cari Kamar
                     </button>

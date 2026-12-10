@@ -1,0 +1,302 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\StatusKamar;
+use App\Enums\StatusPemesanan;
+use App\Enums\StatusSewa;
+use App\Http\Requests\TolakPemesananRequest;
+use App\Models\Kamar;
+use App\Models\Pemesanan;
+use App\Services\AktivasiAkunService;
+use App\Services\PemesananService;
+use DomainException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+/**
+ * Pemeriksaan dan keputusan pengajuan pemesanan oleh Pengelola Kost (NST-005).
+ *
+ * FR-04e: melihat dan memeriksa pengajuan.
+ * FR-04f/g: menyetujui atau menolak, lalu memperbarui statusnya.
+ * FR-04h: disetujui → kamar Dipesan; ditolak → status kamar tidak berubah.
+ * FR-04i: hasil keputusan disampaikan manual oleh Pengelola (tautan WhatsApp,
+ * bukan pengiriman otomatis — integrasi API belum ada pada tahap ini).
+ */
+class PemesananPengelolaController extends Controller
+{
+    public function __construct(
+        private readonly PemesananService $pemesananService,
+        private readonly AktivasiAkunService $aktivasiAkunService,
+    ) {}
+
+    /**
+     * Daftar pengajuan. Default menampilkan status Menunggu.
+     */
+    public function index(Request $request): View
+    {
+        $status = $this->statusTerpilih($request);
+
+        $daftar = Pemesanan::query()
+            ->withCount('detail')
+            ->when($status !== null, fn ($query) => $query->where('status_pemesanan', $status))
+            ->orderByDesc('tgl_pemesanan')
+            ->orderByDesc('id_pemesanan')
+            ->paginate(15)
+            ->withQueryString();
+
+        $ringkasan = [];
+        foreach (StatusPemesanan::cases() as $case) {
+            $ringkasan[$case->value] = Pemesanan::query()
+                ->where('status_pemesanan', $case)
+                ->count();
+        }
+
+        return view('pengelola.pemesanan.index', [
+            'daftar' => $daftar,
+            'status' => $status,
+            'ringkasan' => $ringkasan,
+        ]);
+    }
+
+    public function show(Request $request, Pemesanan $pemesanan): View
+    {
+        $pemesanan->load('detail.kamar', 'user');
+
+        return view('pengelola.pemesanan.show', [
+            'pemesanan' => $pemesanan,
+            'tautanWhatsapp' => $this->tautanWhatsapp($pemesanan),
+            // Tautan aktivasi hanya ditampilkan sekali, tepat setelah diterbitkan.
+            'tautanAktivasi' => $request->session()->get('tautan_aktivasi'),
+        ]);
+    }
+
+    /**
+     * Buat akun penghuni untuk pengajuan yang sudah disetujui (AD11).
+     *
+     * Bila akun sudah ada, aksi yang sama menerbitkan ulang tautan aktivasi
+     * tanpa membuat akun kedua.
+     */
+    public function buatAkun(Pemesanan $pemesanan): RedirectResponse
+    {
+        try {
+            $pemesanan->loadMissing('user');
+
+            if ($pemesanan->id_user === null) {
+                $token = $this->aktivasiAkunService->buatAkunUntukPemesanan($pemesanan)['token'];
+                $pesan = "Akun penghuni untuk pengajuan #{$pemesanan->getKey()} dibuat. "
+                    .'Kirim tautan aktivasi di bawah secara manual kepada calon penghuni.';
+            } else {
+                $token = $this->aktivasiAkunService->terbitkanUlang($pemesanan->user);
+                $pesan = "Tautan aktivasi baru untuk pengajuan #{$pemesanan->getKey()} diterbitkan. "
+                    .'Tautan sebelumnya tidak berlaku lagi.';
+            }
+        } catch (DomainException $e) {
+            return redirect()
+                ->route('pengelola.pemesanan.show', $pemesanan)
+                ->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('pengelola.pemesanan.show', $pemesanan)
+            ->with('status', $pesan)
+            ->with('tautan_aktivasi', route('aktivasi.show', ['token' => $token]));
+    }
+
+    /**
+     * Setujui pengajuan: seluruh kamar menjadi Dipesan, seluruh detail menjadi
+     * Dipesan, dan status pemesanan menjadi Disetujui — atomik.
+     */
+    public function setujui(Pemesanan $pemesanan): RedirectResponse
+    {
+        try {
+            DB::transaction(function () use ($pemesanan): void {
+                $terkunci = Pemesanan::query()
+                    ->whereKey($pemesanan->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (! $terkunci->bolehDiputuskan()) {
+                    throw new DomainException('Pengajuan ini sudah diputuskan sebelumnya.');
+                }
+
+                $detail = $terkunci->detail()->get();
+
+                if ($detail->isEmpty()) {
+                    throw new DomainException('Pengajuan tidak memiliki rincian kamar.');
+                }
+
+                $idKamar = $detail->pluck('id_kamar')->unique()->sort()->values();
+
+                if ($idKamar->contains(null)) {
+                    throw new DomainException('Ada rincian kamar tanpa kamar yang valid.');
+                }
+
+                // Kunci semua kamar dalam urutan primary key yang konsisten agar dua
+                // persetujuan bersamaan tidak saling mengunci dengan urutan berbeda.
+                $kamarTerkunci = Kamar::query()
+                    ->whereIn('id_kamar', $idKamar->all())
+                    ->orderBy('id_kamar')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id_kamar');
+
+                if ($kamarTerkunci->count() !== $idKamar->count()) {
+                    throw new DomainException('Sebagian kamar pada pengajuan ini tidak ditemukan.');
+                }
+
+                foreach ($detail as $rincian) {
+                    // Pemesanan ini sendiri dikecualikan; pengajuan lain tetap memblokir.
+                    $this->pemesananService->pastikanKamarTersedia(
+                        $kamarTerkunci->get($rincian->id_kamar),
+                        $rincian->tgl_checkin,
+                        $rincian->tgl_checkout,
+                        $terkunci->getKey(),
+                    );
+                }
+
+                $terkunci->status_pemesanan = StatusPemesanan::Disetujui;
+                $terkunci->alasan_penolakan = null;
+                $terkunci->save();
+
+                foreach ($detail as $rincian) {
+                    $rincian->status_sewa = StatusSewa::Dipesan;
+                    $rincian->save();
+                }
+
+                foreach ($kamarTerkunci as $kamar) {
+                    $kamar->status_kamar = StatusKamar::Dipesan;
+                    $kamar->save();
+                }
+            });
+        } catch (DomainException $e) {
+            return redirect()
+                ->route('pengelola.pemesanan.show', $pemesanan)
+                ->with('error', 'Pengajuan tidak dapat disetujui: '.$e->getMessage());
+        }
+
+        return redirect()
+            ->route('pengelola.pemesanan.show', $pemesanan)
+            ->with('status', "Pengajuan #{$pemesanan->getKey()} disetujui. Kamar terkait kini berstatus Dipesan.");
+    }
+
+    /**
+     * Tolak pengajuan: status dan alasan disimpan, kamar serta status sewa tidak berubah.
+     */
+    public function tolak(TolakPemesananRequest $request, Pemesanan $pemesanan): RedirectResponse
+    {
+        try {
+            DB::transaction(function () use ($request, $pemesanan): void {
+                $terkunci = Pemesanan::query()
+                    ->whereKey($pemesanan->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (! $terkunci->bolehDiputuskan()) {
+                    throw new DomainException('Pengajuan ini sudah diputuskan sebelumnya.');
+                }
+
+                // Status kamar dan status sewa sengaja tidak disentuh (FR-04h).
+                $terkunci->status_pemesanan = StatusPemesanan::Ditolak;
+                $terkunci->alasan_penolakan = $request->validated('alasan_penolakan');
+                $terkunci->save();
+            });
+        } catch (DomainException $e) {
+            return redirect()
+                ->route('pengelola.pemesanan.show', $pemesanan)
+                ->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('pengelola.pemesanan.show', $pemesanan)
+            ->with('status', "Pengajuan #{$pemesanan->getKey()} ditolak.");
+    }
+
+    /**
+     * Status filter dari query string; hanya nilai enum yang dikenal diterima.
+     */
+    private function statusTerpilih(Request $request): ?StatusPemesanan
+    {
+        $nilai = $request->query('status');
+
+        if ($nilai === 'semua') {
+            return null;
+        }
+
+        if (is_string($nilai) && $nilai !== '') {
+            return StatusPemesanan::tryFrom($nilai) ?? StatusPemesanan::Menunggu;
+        }
+
+        return StatusPemesanan::Menunggu;
+    }
+
+    /**
+     * Tautan wa.me untuk pengiriman manual hasil keputusan (FR-04i).
+     *
+     * Mengembalikan null bila nomor tidak dapat dinormalisasi dengan aman.
+     */
+    private function tautanWhatsapp(Pemesanan $pemesanan): ?string
+    {
+        $nomor = $this->normalisasiNomor($pemesanan->no_hp_pemesan);
+
+        if ($nomor === null) {
+            return null;
+        }
+
+        $pesan = match ($pemesanan->status_pemesanan) {
+            StatusPemesanan::Disetujui => $this->pesanDisetujui($pemesanan),
+            StatusPemesanan::Ditolak => $this->pesanDitolak($pemesanan),
+            StatusPemesanan::Menunggu => null,
+        };
+
+        if ($pesan === null) {
+            return null;
+        }
+
+        return 'https://wa.me/'.$nomor.'?text='.rawurlencode($pesan);
+    }
+
+    /**
+     * Ubah nomor 08... menjadi 62... sesuai format internasional WhatsApp.
+     */
+    private function normalisasiNomor(?string $nomor): ?string
+    {
+        if ($nomor === null) {
+            return null;
+        }
+
+        $digit = preg_replace('/\D+/', '', $nomor) ?? '';
+
+        if (str_starts_with($digit, '62')) {
+            $hasil = $digit;
+        } elseif (str_starts_with($digit, '0')) {
+            $hasil = '62'.substr($digit, 1);
+        } else {
+            return null;
+        }
+
+        // Panjang wajar nomor Indonesia: 62 + 9..13 digit.
+        return strlen($hasil) >= 11 && strlen($hasil) <= 15 ? $hasil : null;
+    }
+
+    private function pesanDisetujui(Pemesanan $pemesanan): string
+    {
+        $baris = $pemesanan->detail
+            ->map(fn ($rincian): string => "Kamar {$rincian->kamar->no_kamar} ({$rincian->jenis_sewa->label()}, "
+                .$rincian->tgl_checkin->format('d/m/Y').' - '.$rincian->tgl_checkout->format('d/m/Y').')')
+            ->implode('; ');
+
+        return "Halo {$pemesanan->nama_pemesan}, pengajuan pemesanan #{$pemesanan->getKey()} di Nestora telah DISETUJUI. "
+            ."Rincian: {$baris}. Total: ".Kamar::formatRupiah($pemesanan->total_harga).'. '
+            .'Silakan tunggu informasi berikutnya dari Pengelola Kost.';
+    }
+
+    private function pesanDitolak(Pemesanan $pemesanan): string
+    {
+        return "Halo {$pemesanan->nama_pemesan}, pengajuan pemesanan #{$pemesanan->getKey()} di Nestora DITOLAK. "
+            .'Alasan: '.($pemesanan->alasan_penolakan ?? '-').'. '
+            .'Silakan hubungi Pengelola Kost untuk informasi lebih lanjut.';
+    }
+}

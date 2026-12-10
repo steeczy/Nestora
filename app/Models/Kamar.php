@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatusKamar;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Number;
 
 /**
@@ -91,5 +92,16 @@ class Kamar extends Model
     public function bolehDihapus(): bool
     {
         return $this->status_kamar === StatusKamar::Kosong;
+    }
+
+    /**
+     * Seluruh rincian pemesanan yang merujuk kamar ini.
+     *
+     * Dipakai sebagai penjaga penghapusan: kamar dengan riwayat pemesanan
+     * tidak boleh dihapus karena foreign key memakai restrictOnDelete.
+     */
+    public function detailPemesanan(): HasMany
+    {
+        return $this->hasMany(DetailPemesanan::class, 'id_kamar', 'id_kamar');
     }
 }

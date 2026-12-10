@@ -1,8 +1,16 @@
 <?php
 
+use App\Http\Controllers\AktivasiAkunController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CheckinPengelolaController;
+use App\Http\Controllers\CheckinPenghuniController;
+use App\Http\Controllers\CheckoutPengelolaController;
+use App\Http\Controllers\CheckoutPenghuniController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KamarController;
+use App\Http\Controllers\PemesananController;
+use App\Http\Controllers\PemesananPengelolaController;
+use App\Http\Controllers\PenghuniDashboardController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +21,31 @@ use Illuminate\Support\Facades\Route;
 | SRS §6.1.a.6: Calon Penghuni dapat mengajukan reservasi tanpa akun.
 */
 Route::get('/', [PublicController::class, 'beranda'])->name('beranda');
+
+// Pengajuan pemesanan oleh Calon Penghuni (FR-04b). Dibatasi per IP agar
+// formulir publik tidak bisa dibanjiri pengajuan.
+Route::get('/pemesanan/{kamar}', [PemesananController::class, 'create'])
+    ->middleware('throttle:60,1')
+    ->name('pemesanan.create');
+
+Route::post('/pemesanan', [PemesananController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('pemesanan.store');
+
+// Konfirmasi hanya dapat dibuka pada sesi yang membuat pemesanan tersebut.
+Route::get('/pemesanan/{pemesanan}/konfirmasi', [PemesananController::class, 'konfirmasi'])
+    ->middleware('throttle:60,1')
+    ->name('pemesanan.konfirmasi');
+
+// Aktivasi akun penghuni lewat tautan bertoken (AD11, FR-05f). Publik tanpa
+// autentikasi; GET tidak mengonsumsi token, hanya POST yang berhasil.
+Route::get('/aktivasi/{token}', [AktivasiAkunController::class, 'show'])
+    ->middleware('throttle:30,1')
+    ->name('aktivasi.show');
+
+Route::post('/aktivasi/{token}', [AktivasiAkunController::class, 'simpan'])
+    ->middleware('throttle:10,1')
+    ->name('aktivasi.simpan');
 
 /*
 |--------------------------------------------------------------------------
@@ -25,10 +58,49 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 /*
 |--------------------------------------------------------------------------
+| Penghuni (AD12, FR-06a–c)
+|--------------------------------------------------------------------------
+| Route model binding memakai primary key DetailPemesanan, yaitu id_detail.
+*/
+Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni.')->group(function () {
+    Route::get('/dashboard', [PenghuniDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/checkin', [CheckinPenghuniController::class, 'index'])->name('checkin.index');
+    Route::get('/checkin/{detail}', [CheckinPenghuniController::class, 'show'])->name('checkin.show');
+    Route::post('/checkin/{detail}/ajukan', [CheckinPenghuniController::class, 'ajukan'])->name('checkin.ajukan');
+
+    // Pengajuan check-out (NST-007, FR-07a–c).
+    Route::get('/checkout', [CheckoutPenghuniController::class, 'index'])->name('checkout.index');
+    Route::get('/checkout/{detail}', [CheckoutPenghuniController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout/{detail}/ajukan', [CheckoutPenghuniController::class, 'ajukan'])->name('checkout.ajukan');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Pengelola Kost (§5.1.2.3c)
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:pengelola'])->prefix('pengelola')->name('pengelola.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('kamar', KamarController::class);
+
+    // Pengajuan pemesanan (NST-005, FR-04e–g). Keputusan wajib POST, tidak GET.
+    Route::get('/pemesanan', [PemesananPengelolaController::class, 'index'])->name('pemesanan.index');
+    Route::get('/pemesanan/{pemesanan}', [PemesananPengelolaController::class, 'show'])->name('pemesanan.show');
+    Route::post('/pemesanan/{pemesanan}/setujui', [PemesananPengelolaController::class, 'setujui'])->name('pemesanan.setujui');
+    Route::post('/pemesanan/{pemesanan}/tolak', [PemesananPengelolaController::class, 'tolak'])->name('pemesanan.tolak');
+
+    // Pembuatan akun penghuni untuk pengajuan Disetujui (AD11, FR-05).
+    Route::post('/pemesanan/{pemesanan}/buat-akun', [PemesananPengelolaController::class, 'buatAkun'])->name('pemesanan.buat-akun');
+
+    // Verifikasi pengajuan check-in (AD12, FR-06e–h).
+    Route::get('/checkin', [CheckinPengelolaController::class, 'index'])->name('checkin.index');
+    Route::get('/checkin/{detail}', [CheckinPengelolaController::class, 'show'])->name('checkin.show');
+    Route::post('/checkin/{detail}/setujui', [CheckinPengelolaController::class, 'setujui'])->name('checkin.setujui');
+    Route::post('/checkin/{detail}/tolak', [CheckinPengelolaController::class, 'tolak'])->name('checkin.tolak');
+
+    // Verifikasi pengajuan check-out (NST-007, FR-07e–h).
+    Route::get('/checkout', [CheckoutPengelolaController::class, 'index'])->name('checkout.index');
+    Route::get('/checkout/{detail}', [CheckoutPengelolaController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout/{detail}/setujui', [CheckoutPengelolaController::class, 'setujui'])->name('checkout.setujui');
+    Route::post('/checkout/{detail}/tolak', [CheckoutPengelolaController::class, 'tolak'])->name('checkout.tolak');
 });

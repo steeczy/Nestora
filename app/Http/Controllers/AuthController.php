@@ -62,7 +62,7 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->intended($this->homeFor($user->role));
+        return redirect()->intended(self::homeFor($user->role));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -76,12 +76,16 @@ class AuthController extends Controller
 
     /**
      * Halaman utama per role (FR-01d).
+     *
+     * Pemetaan eksplisit: setiap role punya area sendiri. Role yang tidak
+     * dikenal jatuh ke landing publik.
      */
-    private function homeFor(?Role $role): string
+    public static function homeFor(?Role $role): string
     {
         return match ($role) {
             Role::Pengelola => route('pengelola.dashboard'),
-            default => route('beranda'),
+            Role::Penghuni => route('penghuni.dashboard'),
+            null => route('beranda'),
         };
     }
 }

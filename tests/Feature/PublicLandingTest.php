@@ -17,7 +17,7 @@ class PublicLandingTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * @param array<string, mixed> $atribut
+     * @param  array<string, mixed>  $atribut
      */
     private function buatKamar(array $atribut = [], StatusKamar $status = StatusKamar::Kosong): Kamar
     {
@@ -68,7 +68,7 @@ class PublicLandingTest extends TestCase
         }
     }
 
-    public function test_beranda_hanya_menampilkan_kamar_kosong_dan_menyembunyikan_tombol_placeholder_aktif(): void
+    public function test_beranda_hanya_menampilkan_kamar_kosong_dan_tombol_pesan_aktif_menuju_formulir(): void
     {
         $this->buatKamar(['no_kamar' => '101', 'harga_harian' => null, 'harga_mingguan' => null, 'harga_bulanan' => 1500000], StatusKamar::Kosong);
         $this->buatKamar(['no_kamar' => '102'], StatusKamar::Dipesan);
@@ -85,7 +85,12 @@ class PublicLandingTest extends TestCase
 
         $html = $response->getContent();
         $this->assertMatchesRegularExpression('/<button[^>]+disabled[^>]*>\s*Lihat Semua Kamar/s', $html);
-        $this->assertMatchesRegularExpression('/<button[^>]+public-room-action[^>]+disabled/s', $html);
+
+        // Tombol pesan per kamar kini aktif dan mengarah ke formulir kamar tersebut.
+        $kamar101 = Kamar::where('no_kamar', '101')->firstOrFail();
+        $this->assertStringContainsString('href="'.route('pemesanan.create', $kamar101).'"', $html);
+        $this->assertStringContainsString('Ajukan pemesanan kamar 101', $html);
+        $this->assertDoesNotMatchRegularExpression('/public-room-action[^>]*disabled/', $html);
     }
 
     public function test_filter_pencarian_periode_dan_tipe_bekerja_sesuai_tarif_database(): void
@@ -124,6 +129,42 @@ class PublicLandingTest extends TestCase
         $this->get(route('beranda'))
             ->assertOk()
             ->assertSee('Belum ada kamar tersedia.');
+    }
+
+    public function test_navbar_publik_menampilkan_login_untuk_tamu(): void
+    {
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee(route('login'), false)
+            ->assertDontSee(route('penghuni.dashboard'), false)
+            ->assertDontSee(route('pengelola.dashboard'), false)
+            ->assertDontSee('Keluar');
+    }
+
+    public function test_navbar_dan_footer_publik_menampilkan_portal_penghuni(): void
+    {
+        $penghuni = User::factory()->create();
+
+        $this->actingAs($penghuni)->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('Portal Penghuni')
+            ->assertSee(route('penghuni.dashboard'), false)
+            ->assertSee('Keluar')
+            ->assertDontSee('Dashboard Pengelola')
+            ->assertDontSee(route('pengelola.dashboard'), false);
+    }
+
+    public function test_navbar_dan_footer_publik_menampilkan_dashboard_untuk_pengelola(): void
+    {
+        $pengelola = User::factory()->pengelola()->create();
+
+        $this->actingAs($pengelola)->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('Dashboard Pengelola')
+            ->assertSee(route('pengelola.dashboard'), false)
+            ->assertSee('Keluar')
+            ->assertDontSee('Portal Penghuni')
+            ->assertDontSee(route('penghuni.dashboard'), false);
     }
 
     public function test_halaman_login_punya_judul_dan_struktur_body_tunggal_serta_autentikasi_tetap_normal(): void

@@ -82,7 +82,7 @@ class AuthStatusTest extends TestCase
         $user = $this->aktif(['email' => 'penghuni@nestora.test']);
 
         $this->login('penghuni@nestora.test', 'password')
-            ->assertRedirect(route('beranda'));
+            ->assertRedirect(route('penghuni.dashboard'));
 
         $this->assertAuthenticatedAs($user);
     }

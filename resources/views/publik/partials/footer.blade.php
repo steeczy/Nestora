@@ -26,7 +26,16 @@
             </div>
             <div class="col-6 col-lg-5 d-flex flex-column align-items-start align-items-lg-end">
                 <div class="public-footer-label mb-3">Akses</div>
-                <a href="{{ route('login') }}" class="btn btn-public-outline-light btn-sm rounded-pill px-4">Login</a>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <x-tombol-akses class="btn btn-public-outline-light btn-sm rounded-pill px-4" />
+
+                    @auth
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
+                            @csrf
+                            <button type="submit" class="btn btn-public-outline-light btn-sm rounded-pill px-4">Keluar</button>
+                        </form>
+                    @endauth
+                </div>
             </div>
         </div>
         <div class="public-footer-bottom py-4 d-flex flex-wrap justify-content-between align-items-center gap-2">

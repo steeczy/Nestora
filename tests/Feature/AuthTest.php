@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Enums\StatusUser;
 use App\Models\User;
+use Database\Seeders\PengelolaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -44,14 +45,51 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_penghuni_diarahkan_ke_beranda_setelah_login(): void
+    public function test_penghuni_diarahkan_ke_portal_setelah_login(): void
     {
         $this->penghuni(['email' => 'penghuni@nestora.test']);
 
         $this->post('/login', [
             'email' => 'penghuni@nestora.test',
             'password' => 'password',
-        ])->assertRedirect(route('beranda'));
+        ])->assertRedirect(route('penghuni.dashboard'));
+    }
+
+    public function test_pengguna_login_yang_membuka_login_diarahkan_sesuai_role(): void
+    {
+        $penghuni = $this->penghuni();
+        $pengelola = $this->pengelola(['email' => 'p2@nestora.test']);
+
+        $this->actingAs($penghuni)->get('/login')->assertRedirect(route('penghuni.dashboard'));
+        $this->actingAs($pengelola)->get('/login')->assertRedirect(route('pengelola.dashboard'));
+    }
+
+    public function test_guest_tetap_dapat_membuka_login(): void
+    {
+        $this->get('/login')->assertOk();
+    }
+
+    public function test_penghuni_dapat_membuka_portal_dan_tidak_melihat_data_penghuni_lain(): void
+    {
+        $penghuni = $this->penghuni(['name' => 'Huni Satu']);
+        $this->penghuni(['name' => 'Huni Lain', 'email' => 'lain@nestora.test']);
+
+        $this->actingAs($penghuni)->get(route('penghuni.dashboard'))
+            ->assertOk()
+            ->assertSee('Huni Satu')
+            ->assertDontSee('Huni Lain');
+    }
+
+    public function test_pengelola_tidak_dapat_membuka_portal_penghuni(): void
+    {
+        $this->actingAs($this->pengelola())
+            ->get(route('penghuni.dashboard'))
+            ->assertForbidden();
+    }
+
+    public function test_guest_diarahkan_ke_login_saat_membuka_portal_penghuni(): void
+    {
+        $this->get(route('penghuni.dashboard'))->assertRedirect(route('login'));
     }
 
     public function test_login_gagal_dengan_pesan_umum_tanpa_membocorkan_detail(): void
@@ -152,8 +190,8 @@ class AuthTest extends TestCase
 
     public function test_pengelola_seeder_idempoten(): void
     {
-        $this->seed(\Database\Seeders\PengelolaSeeder::class);
-        $this->seed(\Database\Seeders\PengelolaSeeder::class);
+        $this->seed(PengelolaSeeder::class);
+        $this->seed(PengelolaSeeder::class);
 
         $this->assertSame(1, User::where('role', Role::Pengelola)->count());
     }

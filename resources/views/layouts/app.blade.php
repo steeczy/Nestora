@@ -25,6 +25,33 @@
                         <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.kamar.*') ? 'active' : '' }}"
                            href="{{ route('pengelola.kamar.index') }}">Data Kamar</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.pemesanan.*') ? 'active' : '' }}"
+                           href="{{ route('pengelola.pemesanan.index') }}">Pemesanan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.checkin.*') ? 'active' : '' }}"
+                           href="{{ route('pengelola.checkin.index') }}">Check-in</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.checkout.*') ? 'active' : '' }}"
+                           href="{{ route('pengelola.checkout.index') }}">Check-out</a>
+                    </li>
+                @endif
+
+                @if (auth()->user()->isPenghuni())
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.dashboard') ? 'active' : '' }}"
+                           href="{{ route('penghuni.dashboard') }}">Portal Penghuni</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.checkin.*') ? 'active' : '' }}"
+                           href="{{ route('penghuni.checkin.index') }}">Pengajuan Check-in</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.checkout.*') ? 'active' : '' }}"
+                           href="{{ route('penghuni.checkout.index') }}">Pengajuan Check-out</a>
+                    </li>
                 @endif
             </ul>
         </nav>
@@ -36,6 +63,61 @@
     </aside>
 
     <div class="flex-grow-1 min-w-0">
+        {{-- Navigasi mobile: sidebar disembunyikan di layar kecil. --}}
+        <nav class="app-nav-mobile d-lg-none border-bottom bg-white">
+            <div class="d-flex align-items-center justify-content-between px-3 py-2">
+                <span class="fw-semibold" style="font-size:.875rem">Nestora</span>
+                <button class="btn btn-sm btn-outline-nestora" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#navMobile"
+                        aria-expanded="false" aria-controls="navMobile">Menu</button>
+            </div>
+
+            <div id="navMobile" class="collapse">
+                <ul class="nav flex-column gap-1 px-2 pb-3">
+                    @if (auth()->user()->isPengelola())
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.dashboard') ? 'active' : '' }}"
+                               href="{{ route('pengelola.dashboard') }}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.kamar.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.kamar.index') }}">Data Kamar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.pemesanan.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.pemesanan.index') }}">Pemesanan</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.checkin.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.checkin.index') }}">Check-in</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.checkout.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.checkout.index') }}">Check-out</a>
+                        </li>
+                    @elseif (auth()->user()->isPenghuni())
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.dashboard') ? 'active' : '' }}"
+                               href="{{ route('penghuni.dashboard') }}">Portal Penghuni</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.checkin.*') ? 'active' : '' }}"
+                               href="{{ route('penghuni.checkin.index') }}">Pengajuan Check-in</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.checkout.*') ? 'active' : '' }}"
+                               href="{{ route('penghuni.checkout.index') }}">Pengajuan Check-out</a>
+                        </li>
+                    @endif
+                </ul>
+
+                <form method="POST" action="{{ route('logout') }}" class="border-top p-3">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-nestora btn-sm w-100">Keluar</button>
+                </form>
+            </div>
+        </nav>
+
         <header class="border-bottom bg-white sticky-top">
             <div class="d-flex align-items-center justify-content-between px-3 px-sm-4 py-3">
                 <div class="text-secondary" style="font-size:.875rem">

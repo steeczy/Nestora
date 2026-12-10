@@ -36,9 +36,12 @@
                                         <h3 class="h5 fw-semibold mb-1">Kamar {{ $kamar->no_kamar }}</h3>
                                         <p class="public-body-small text-secondary mb-0">{{ $kamar->tipe }} &middot; {{ $kamar->kapasitas }} orang</p>
                                     </div>
-                                    <button type="button" class="public-room-action rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" disabled aria-disabled="true" title="Fitur pemesanan segera hadir" aria-label="Detail kamar {{ $kamar->no_kamar }} (segera hadir)">
+                                    <a href="{{ route('pemesanan.create', $kamar) }}"
+                                       class="public-room-action rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                       title="Ajukan pemesanan kamar {{ $kamar->no_kamar }}"
+                                       aria-label="Ajukan pemesanan kamar {{ $kamar->no_kamar }}">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                                    </button>
+                                    </a>
                                 </div>
 
                                 @if (filled($kamar->fasilitas))

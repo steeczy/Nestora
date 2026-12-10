@@ -9,6 +9,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -42,5 +43,21 @@ class User extends Authenticatable
     public function isPenghuni(): bool
     {
         return $this->role === Role::Penghuni;
+    }
+
+    /**
+     * Pemesanan yang terhubung dengan akun ini (null untuk tamu).
+     */
+    public function pemesanan(): HasMany
+    {
+        return $this->hasMany(Pemesanan::class, 'id_user', 'id');
+    }
+
+    /**
+     * Notifikasi dalam sistem milik pengguna ini (NST-006).
+     */
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'id_user', 'id');
     }
 }

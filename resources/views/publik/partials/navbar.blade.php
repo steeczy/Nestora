@@ -16,11 +16,11 @@
                 <a class="public-nav-link" href="#kamar">Kamar</a>
                 <a class="public-nav-link" href="#tentang">Tentang</a>
                 <a class="public-nav-link" href="#kontak">Kontak</a>
-                <a href="{{ route('login') }}" class="btn btn-public-outline btn-sm rounded-pill px-4 public-nav-login-mobile d-lg-none">Login</a>
+                <x-tombol-akses class="btn btn-public-outline btn-sm rounded-pill px-4 public-nav-login-mobile d-lg-none" />
             </div>
 
             <div class="d-none d-lg-flex justify-content-end">
-                <a href="{{ route('login') }}" class="btn btn-public-outline btn-sm rounded-pill px-4">Login</a>
+                <x-tombol-akses class="btn btn-public-outline btn-sm rounded-pill px-4" />
             </div>
         </div>
     </div>
