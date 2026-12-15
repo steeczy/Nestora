@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Enums\StatusKamar;
 use App\Enums\StatusPemesanan;
 use App\Enums\StatusUser;
+use App\Mail\AktivasiAkunMail;
 use App\Models\AktivasiAkun;
 use App\Models\DetailPemesanan;
 use App\Models\Kamar;
@@ -16,6 +17,7 @@ use App\Services\AktivasiAkunService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 /**
@@ -29,6 +31,7 @@ class AktivasiAkunTest extends TestCase
     {
         parent::setUp();
         CarbonImmutable::setTestNow('2026-12-08 10:00:00 Asia/Jakarta');
+        Mail::fake();
     }
 
     protected function tearDown(): void
@@ -130,7 +133,9 @@ class AktivasiAkunTest extends TestCase
             ->post(route('pengelola.pemesanan.buat-akun', $pemesanan))
             ->assertRedirect(route('pengelola.pemesanan.show', $pemesanan))
             ->assertSessionHas('status')
-            ->assertSessionHas('tautan_aktivasi');
+            ->assertSessionHas('email_aktivasi');
+
+        Mail::assertSent(AktivasiAkunMail::class, 1);
 
         $segar = $pemesanan->fresh();
         $this->assertNotNull($segar->id_user);
@@ -207,11 +212,10 @@ class AktivasiAkunTest extends TestCase
     {
         $pemesanan = $this->buatPengajuan();
 
-        $response = $this->actingAs($this->pengelola())
+        $this->actingAs($this->pengelola())
             ->post(route('pengelola.pemesanan.buat-akun', $pemesanan));
 
-        $tautan = $response->getSession()->get('tautan_aktivasi');
-        $token = basename(parse_url($tautan, PHP_URL_PATH));
+        $token = Mail::sent(AktivasiAkunMail::class)->last()->tokenMentah;
 
         $this->assertSame(64, strlen($token));
 
@@ -236,17 +240,15 @@ class AktivasiAkunTest extends TestCase
         $pemesanan = $this->buatPengajuan();
         $pengelola = $this->pengelola();
 
-        $tautanLama = $this->actingAs($pengelola)
-            ->post(route('pengelola.pemesanan.buat-akun', $pemesanan))
-            ->getSession()->get('tautan_aktivasi');
-        $tokenLama = basename(parse_url($tautanLama, PHP_URL_PATH));
+        $this->actingAs($pengelola)
+            ->post(route('pengelola.pemesanan.buat-akun', $pemesanan));
+        $tokenLama = Mail::sent(AktivasiAkunMail::class)->last()->tokenMentah;
 
         $hashLama = AktivasiAkun::firstOrFail()->token_hash;
 
-        $tautanBaru = $this->actingAs($pengelola)
-            ->post(route('pengelola.pemesanan.buat-akun', $pemesanan))
-            ->getSession()->get('tautan_aktivasi');
-        $tokenBaru = basename(parse_url($tautanBaru, PHP_URL_PATH));
+        $this->actingAs($pengelola)
+            ->post(route('pengelola.pemesanan.buat-akun', $pemesanan));
+        $tokenBaru = Mail::sent(AktivasiAkunMail::class)->last()->tokenMentah;
 
         $this->assertNotSame($tokenLama, $tokenBaru);
         $this->assertNotSame($hashLama, AktivasiAkun::firstOrFail()->token_hash);
@@ -285,11 +287,12 @@ class AktivasiAkunTest extends TestCase
     {
         $pemesanan = $this->buatPengajuan();
 
-        $tautan = $this->actingAs($this->pengelola())
-            ->post(route('pengelola.pemesanan.buat-akun', $pemesanan))
-            ->getSession()->get('tautan_aktivasi');
+        $this->actingAs($this->pengelola())
+            ->post(route('pengelola.pemesanan.buat-akun', $pemesanan));
 
-        return [$pemesanan, basename(parse_url($tautan, PHP_URL_PATH))];
+        $token = Mail::sent(AktivasiAkunMail::class)->last()->tokenMentah;
+
+        return [$pemesanan, $token];
     }
 
     public function test_get_aktivasi_menampilkan_form_dan_tidak_mengonsumsi_token(): void
@@ -432,7 +435,7 @@ class AktivasiAkunTest extends TestCase
             ->get(route('pengelola.pemesanan.show', $pemesanan))
             ->assertOk()
             ->assertSee('Buat Akun')
-            ->assertDontSee('Terbitkan Ulang Tautan Aktivasi')
+            ->assertDontSee('Kirim Ulang Email Aktivasi')
             ->assertDontSee('Akun sudah aktif');
     }
 
@@ -444,7 +447,7 @@ class AktivasiAkunTest extends TestCase
             ->get(route('pengelola.pemesanan.show', $pemesanan))
             ->assertOk()
             ->assertDontSee('Buat Akun')
-            ->assertDontSee('Terbitkan Ulang Tautan Aktivasi');
+            ->assertDontSee('Kirim Ulang Email Aktivasi');
     }
 
     public function test_terbitkan_ulang_tampil_saat_akun_menunggu_aktivasi(): void
@@ -455,7 +458,7 @@ class AktivasiAkunTest extends TestCase
         $this->actingAs($this->pengelola())
             ->get(route('pengelola.pemesanan.show', $pemesanan))
             ->assertOk()
-            ->assertSee('Terbitkan Ulang Tautan Aktivasi')
+            ->assertSee('Kirim Ulang Email Aktivasi')
             ->assertDontSee('Akun sudah aktif')
             ->assertDontSee('Buat Akun</button>', false);
     }
@@ -472,7 +475,7 @@ class AktivasiAkunTest extends TestCase
         $this->get(route('pengelola.pemesanan.show', $pemesanan))
             ->assertOk()
             ->assertSee('Akun sudah aktif')
-            ->assertDontSee('Terbitkan Ulang Tautan Aktivasi')
+            ->assertDontSee('Kirim Ulang Email Aktivasi')
             ->assertDontSee('Buat Akun</button>', false);
     }
 
@@ -484,7 +487,7 @@ class AktivasiAkunTest extends TestCase
 
         $this->actingAs($this->pengelola())
             ->post(route('pengelola.pemesanan.buat-akun', $pemesanan))
-            ->assertSessionHas('tautan_aktivasi');
+            ->assertSessionHas('email_aktivasi');
 
         $this->post(route('aktivasi.simpan', ['token' => $tokenLama]), [
             'password' => 'rahasia-sekali',

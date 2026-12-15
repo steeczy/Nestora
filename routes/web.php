@@ -90,8 +90,10 @@ Route::middleware(['auth', 'role:pengelola'])->prefix('pengelola')->name('pengel
     Route::post('/pemesanan/{pemesanan}/setujui', [PemesananPengelolaController::class, 'setujui'])->name('pemesanan.setujui');
     Route::post('/pemesanan/{pemesanan}/tolak', [PemesananPengelolaController::class, 'tolak'])->name('pemesanan.tolak');
 
-    // Pembuatan akun penghuni untuk pengajuan Disetujui (AD11, FR-05).
-    Route::post('/pemesanan/{pemesanan}/buat-akun', [PemesananPengelolaController::class, 'buatAkun'])->name('pemesanan.buat-akun');
+    // Pembuatan akun dan pengiriman ulang email aktivasi untuk pengajuan Disetujui (AD11, NST-005).
+    Route::post('/pemesanan/{pemesanan}/buat-akun', [PemesananPengelolaController::class, 'buatAkun'])
+        ->middleware('throttle:5,1')
+        ->name('pemesanan.buat-akun');
 
     // Verifikasi pengajuan check-in (AD12, FR-06e–h).
     Route::get('/checkin', [CheckinPengelolaController::class, 'index'])->name('checkin.index');

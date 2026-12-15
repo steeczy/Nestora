@@ -212,14 +212,16 @@
 
             @if ($pemesanan->id_user === null)
                 <p class="text-secondary mb-3" style="font-size:.875rem">
-                    Belum ada akun untuk pengajuan ini. Akun dibuat dengan status Menunggu Aktivasi;
-                    calon penghuni menetapkan kata sandi sendiri lewat tautan aktivasi.
+                    Belum ada akun untuk pengajuan ini. Saat tombol ditekan, sistem membuat akun berstatus
+                    Menunggu Aktivasi dan mengirim tautan aktivasi ke email pemesan ({{ $pemesanan->email_pemesan }}).
                 </p>
 
-                <form method="POST" action="{{ route('pengelola.pemesanan.buat-akun', $pemesanan) }}">
-                    @csrf
-                    <button type="submit" class="btn btn-nestora">Buat Akun</button>
-                </form>
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="POST" action="{{ route('pengelola.pemesanan.buat-akun', $pemesanan) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-nestora">Buat Akun</button>
+                    </form>
+                </div>
             @else
                 <dl class="row mb-3" style="font-size:.875rem">
                     <dt class="col-sm-3 text-secondary fw-normal">Email Akun</dt>
@@ -229,29 +231,30 @@
                     <dd class="col-sm-9 mb-0">{{ $pemesanan->user?->status?->label() }}</dd>
                 </dl>
 
-                @if ($tautanAktivasi !== null)
-                    <div class="alert alert-light border py-2 px-3" style="font-size:.8125rem">
-                        Tautan aktivasi di bawah hanya berlaku sekali dan berlaku 72 jam.
-                        Salin lalu kirim manual kepada calon penghuni.
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <input type="text"
-                               id="tautan-aktivasi"
-                               class="form-control"
-                               value="{{ $tautanAktivasi }}"
-                               readonly>
-                        <button type="button"
-                                class="btn btn-outline-nestora"
-                                onclick="navigator.clipboard.writeText(document.getElementById('tautan-aktivasi').value)">Salin</button>
-                    </div>
+                @if ($emailAktivasi !== null)
+                    @if ($emailAktivasi['terkirim'])
+                        <div class="alert alert-success py-2 px-3 mb-3" style="font-size:.8125rem">
+                            Email aktivasi berhasil dikirim ke <strong>{{ $emailAktivasi['email'] }}</strong>.
+                            Tautan berlaku 72 jam dan hanya dapat digunakan satu kali.
+                        </div>
+                    @else
+                        <div class="alert alert-danger py-2 px-3 mb-3" style="font-size:.8125rem">
+                            Email aktivasi gagal dikirim ke <strong>{{ $emailAktivasi['email'] }}</strong>.
+                            Akun sudah tersimpan dengan status Menunggu Aktivasi. Silakan coba kirim ulang di bawah.
+                        </div>
+                    @endif
                 @endif
 
                 @if ($pemesanan->user?->status === \App\Enums\StatusUser::MenungguAktivasi)
-                    <form method="POST" action="{{ route('pengelola.pemesanan.buat-akun', $pemesanan) }}">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-nestora">Terbitkan Ulang Tautan Aktivasi</button>
-                    </form>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <form method="POST" action="{{ route('pengelola.pemesanan.buat-akun', $pemesanan) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-nestora">Kirim Ulang Email Aktivasi</button>
+                        </form>
+                        <span class="text-secondary" style="font-size:.8125rem">
+                            Mengirim ulang akan menerbitkan tautan baru dan menonaktifkan tautan sebelumnya.
+                        </span>
+                    </div>
                 @else
                     <div class="alert alert-light border mb-0 py-2 px-3" style="font-size:.8125rem">
                         Akun sudah aktif. Tautan aktivasi tidak diperlukan lagi.

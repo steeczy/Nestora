@@ -6,14 +6,18 @@ use App\Enums\StatusKamar;
 use App\Enums\StatusPemesanan;
 use App\Enums\StatusSewa;
 use App\Http\Requests\TolakPemesananRequest;
+use App\Mail\AktivasiAkunMail;
 use App\Models\Kamar;
 use App\Models\Pemesanan;
+use App\Models\User;
 use App\Services\AktivasiAkunService;
 use App\Services\PemesananService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 /**
@@ -68,16 +72,16 @@ class PemesananPengelolaController extends Controller
         return view('pengelola.pemesanan.show', [
             'pemesanan' => $pemesanan,
             'tautanWhatsapp' => $this->tautanWhatsapp($pemesanan),
-            // Tautan aktivasi hanya ditampilkan sekali, tepat setelah diterbitkan.
-            'tautanAktivasi' => $request->session()->get('tautan_aktivasi'),
+            // Hasil pengiriman email aktivasi, hanya ditampilkan sekali setelah aksi.
+            'emailAktivasi' => $request->session()->get('email_aktivasi'),
         ]);
     }
 
     /**
      * Buat akun penghuni untuk pengajuan yang sudah disetujui (AD11).
      *
-     * Bila akun sudah ada, aksi yang sama menerbitkan ulang tautan aktivasi
-     * tanpa membuat akun kedua.
+     * Bila akun sudah ada, aksi yang sama menerbitkan ulang token aktivasi
+     * tanpa membuat akun kedua. Email aktivasi dikirim setelah transaksi commit.
      */
     public function buatAkun(Pemesanan $pemesanan): RedirectResponse
     {
@@ -85,11 +89,13 @@ class PemesananPengelolaController extends Controller
             $pemesanan->loadMissing('user');
 
             if ($pemesanan->id_user === null) {
-                $token = $this->aktivasiAkunService->buatAkunUntukPemesanan($pemesanan)['token'];
-                $pesan = "Akun penghuni untuk pengajuan #{$pemesanan->getKey()} dibuat. "
-                    .'Kirim tautan aktivasi di bawah secara manual kepada calon penghuni.';
+                $hasil = $this->aktivasiAkunService->buatAkunUntukPemesanan($pemesanan);
+                $user = $hasil['user'];
+                $token = $hasil['token'];
+                $pesan = "Akun penghuni untuk pengajuan #{$pemesanan->getKey()} dibuat.";
             } else {
-                $token = $this->aktivasiAkunService->terbitkanUlang($pemesanan->user);
+                $user = $pemesanan->user;
+                $token = $this->aktivasiAkunService->terbitkanUlang($user);
                 $pesan = "Tautan aktivasi baru untuk pengajuan #{$pemesanan->getKey()} diterbitkan. "
                     .'Tautan sebelumnya tidak berlaku lagi.';
             }
@@ -99,10 +105,45 @@ class PemesananPengelolaController extends Controller
                 ->with('error', $e->getMessage());
         }
 
-        return redirect()
+        $email = $pemesanan->email_pemesan;
+        $terkirim = $this->kirimEmailAktivasi($pemesanan, $user, $token);
+
+        $redirect = redirect()
             ->route('pengelola.pemesanan.show', $pemesanan)
-            ->with('status', $pesan)
-            ->with('tautan_aktivasi', route('aktivasi.show', ['token' => $token]));
+            ->with('email_aktivasi', ['terkirim' => $terkirim, 'email' => $email]);
+
+        return $terkirim
+            ? $redirect->with('status', $pesan." Email aktivasi dikirim ke {$email}.")
+            : $redirect->with('error', $pesan." Email aktivasi gagal dikirim ke {$email}. "
+                .'Gunakan tombol Kirim Ulang Email Aktivasi.');
+    }
+
+    /**
+     * Kirim email aktivasi secara sinkron setelah data akun tersimpan.
+     *
+     * Kegagalan SMTP tidak boleh membatalkan akun yang sudah dibuat, jadi
+     * exception ditangkap dan hanya id serta kelas exception yang dicatat.
+     */
+    private function kirimEmailAktivasi(Pemesanan $pemesanan, User $user, string $token): bool
+    {
+        try {
+            Mail::to($pemesanan->email_pemesan)
+                ->send(new AktivasiAkunMail(
+                    $user,
+                    $token,
+                    AktivasiAkunService::MASA_BERLAKU_JAM,
+                ));
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('Email aktivasi gagal dikirim.', [
+                'id_pemesanan' => $pemesanan->getKey(),
+                'id_user' => $user->getKey(),
+                'exception' => $e::class,
+            ]);
+
+            return false;
+        }
     }
 
     /**
