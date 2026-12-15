@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusTransaksiPembayaran;
 use App\Models\Tagihan;
 use App\Services\TagihanService;
 use Illuminate\Http\RedirectResponse;
@@ -24,6 +25,10 @@ class TagihanController extends Controller
                 'detailPemesanan.kamar',
                 'detailPemesanan.pemesanan.user',
             ])
+            ->withSum(
+                ['pembayaran as total_dibayar' => fn ($query) => $query->where('status_transaksi', StatusTransaksiPembayaran::Berhasil->value)],
+                'jumlah_bayar'
+            )
             ->orderByDesc('tgl_tagihan')
             ->orderByDesc('id_tagihan')
             ->paginate(15);

@@ -8,6 +8,7 @@ use App\Http\Controllers\CheckoutPengelolaController;
 use App\Http\Controllers\CheckoutPenghuniController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KamarController;
+use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\PemesananPengelolaController;
 use App\Http\Controllers\PenghuniDashboardController;
@@ -110,4 +111,9 @@ Route::middleware(['auth', 'role:pengelola'])->prefix('pengelola')->name('pengel
     // Pembuatan dan daftar tagihan sewa (NST-008).
     Route::get('/tagihan', [TagihanController::class, 'index'])->name('tagihan.index');
     Route::post('/tagihan/buat', [TagihanController::class, 'buat'])->name('tagihan.buat');
+
+    // Pencatatan pembayaran tunai (NST-009).
+    Route::post('/tagihan/{tagihan}/bayar', [PembayaranController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('tagihan.bayar');
 });

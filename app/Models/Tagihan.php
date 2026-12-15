@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\StatusTagihan;
+use App\Enums\StatusTransaksiPembayaran;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Tagihan extends Model
 {
@@ -39,6 +41,44 @@ class Tagihan extends Model
             'id_detail',
             'id_detail'
         );
+    }
+
+    public function pembayaran(): HasMany
+    {
+        return $this->hasMany(
+            Pembayaran::class,
+            'id_tagihan',
+            'id_tagihan'
+        );
+    }
+
+    /**
+     * Total pembayaran berhasil. Memakai atribut hasil withSum() bila sudah
+     * dimuat agar daftar tagihan tidak memicu query N+1.
+     */
+    public function totalDibayar(): string
+    {
+        if (array_key_exists('total_dibayar', $this->attributes)) {
+            return bcadd((string) ($this->attributes['total_dibayar'] ?? '0'), '0', 2);
+        }
+
+        $total = $this->pembayaran()
+            ->where('status_transaksi', StatusTransaksiPembayaran::Berhasil->value)
+            ->sum('jumlah_bayar');
+
+        return bcadd((string) $total, '0', 2);
+    }
+
+    public function sisaTagihan(): string
+    {
+        $sisa = bcsub((string) $this->nominal_tagihan, $this->totalDibayar(), 2);
+
+        return bccomp($sisa, '0.00', 2) < 0 ? '0.00' : $sisa;
+    }
+
+    public function sudahLunas(): bool
+    {
+        return bccomp($this->sisaTagihan(), '0.00', 2) <= 0;
     }
 
     /**

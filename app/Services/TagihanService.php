@@ -8,8 +8,8 @@ use App\Enums\StatusSewa;
 use App\Enums\StatusTagihan;
 use App\Models\DetailPemesanan;
 use App\Models\Tagihan;
+use App\Support\Nominal;
 use Carbon\CarbonImmutable;
-use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -114,7 +114,7 @@ class TagihanService
                     return 'dilewati';
                 }
 
-                $nominal = $this->normalisasiNominal($terkunci->harga_satuan);
+                $nominal = Nominal::parse($terkunci->harga_satuan, 'harga satuan');
 
                 Tagihan::query()->create([
                     'id_detail' => $terkunci->getKey(),
@@ -161,26 +161,5 @@ class TagihanService
     private function awalHari(\DateTimeInterface $tanggal): CarbonImmutable
     {
         return CarbonImmutable::parse($tanggal->format('Y-m-d'), PemesananService::ZONA_WAKTU)->startOfDay();
-    }
-
-    private function normalisasiNominal(mixed $nilai): string
-    {
-        if (! is_string($nilai) && ! is_int($nilai) && ! is_float($nilai)) {
-            throw new DomainException('Nominal harga satuan tidak dapat dibaca.');
-        }
-
-        $teks = trim((string) $nilai);
-
-        if (preg_match('/^-?\d+(\.\d+)?$/', $teks) !== 1) {
-            throw new DomainException('Nominal harga satuan tidak valid.');
-        }
-
-        $nominal = bcadd($teks, '0', 2);
-
-        if (bccomp($nominal, '0.00', 2) <= 0) {
-            throw new DomainException('Nominal tagihan harus lebih dari nol.');
-        }
-
-        return $nominal;
     }
 }
