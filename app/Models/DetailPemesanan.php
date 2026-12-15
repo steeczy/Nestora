@@ -7,6 +7,7 @@ use App\Enums\StatusPengajuan;
 use App\Enums\StatusSewa;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Rincian kamar dan periode sewa dalam satu pemesanan (NST-004).
@@ -61,5 +62,14 @@ class DetailPemesanan extends Model
     public function kamar(): BelongsTo
     {
         return $this->belongsTo(Kamar::class, 'id_kamar', 'id_kamar');
+    }
+
+    public function tagihan(): HasMany
+    {
+        return $this->hasMany(
+            Tagihan::class,
+            'id_detail',
+            'id_detail'
+        );
     }
 }

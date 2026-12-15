@@ -37,6 +37,10 @@
                         <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.checkout.*') ? 'active' : '' }}"
                            href="{{ route('pengelola.checkout.index') }}">Check-out</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.tagihan.*') ? 'active' : '' }}"
+                           href="{{ route('pengelola.tagihan.index') }}">Tagihan</a>
+                    </li>
                 @endif
 
                 @if (auth()->user()->isPenghuni())
@@ -94,6 +98,10 @@
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.checkout.*') ? 'active' : '' }}"
                                href="{{ route('pengelola.checkout.index') }}">Check-out</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.tagihan.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.tagihan.index') }}">Tagihan</a>
                         </li>
                     @elseif (auth()->user()->isPenghuni())
                         <li class="nav-item">
