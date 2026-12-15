@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\MetodePembayaran;
-use App\Enums\StatusTagihan;
 use App\Enums\StatusTransaksiPembayaran;
 use App\Models\Pembayaran;
 use App\Models\Tagihan;
@@ -22,6 +21,10 @@ use Illuminate\Support\Facades\DB;
  */
 class PembayaranService
 {
+    public function __construct(
+        private readonly StatusTagihanService $statusTagihanService,
+    ) {}
+
     /**
      * Catat satu pembayaran tunai untuk tagihan.
      *
@@ -61,12 +64,13 @@ class PembayaranService
                 'order_id' => null,
             ]);
 
+            $totalBaru = bcadd($sudahDibayar, $jumlahNominal, 2);
             $sisaBaru = bcsub($sisa, $jumlahNominal, 2);
             $lunas = bccomp($sisaBaru, '0.00', 2) <= 0;
 
-            // Pembayaran parsial tidak boleh melunasi tagihan; status Terlambat
-            // tetap derivasi tampilan dari status_tagihan + jatuh_tempo.
-            $terkunci->status_tagihan = $lunas ? StatusTagihan::Lunas : StatusTagihan::BelumDibayar;
+            // Hitung ulang via satu sumber aturan NST-011 agar tagihan terlambat
+            // tetap berstatus Terlambat di database setelah pembayaran parsial.
+            $terkunci->status_tagihan = $this->statusTagihanService->tentukanStatus($terkunci, $totalBaru);
             $terkunci->save();
 
             return [

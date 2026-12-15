@@ -272,7 +272,7 @@ class PembayaranTest extends TestCase
 
         $segar = $tagihan->fresh();
         $this->assertSame(StatusTagihan::Terlambat, $segar->statusTampilan());
-        $this->assertSame(StatusTagihan::BelumDibayar, $segar->status_tagihan);
+        $this->assertSame(StatusTagihan::Terlambat, $segar->status_tagihan);
         $this->assertSame('600000.00', $segar->sisaTagihan());
     }
 
