@@ -8,6 +8,7 @@ use App\Http\Controllers\CheckoutPengelolaController;
 use App\Http\Controllers\CheckoutPenghuniController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KamarController;
+use App\Http\Controllers\LaporanKeuanganController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PemesananController;
@@ -148,6 +149,9 @@ Route::middleware(['auth', 'role:pengelola'])->prefix('pengelola')->name('pengel
 
     // Riwayat tagihan dan pembayaran seluruh penghuni (NST-014, FR-14).
     Route::get('/riwayat-pembayaran', [RiwayatPembayaranPengelolaController::class, 'index'])->name('riwayat-pembayaran.index');
+
+    // Laporan keuangan bulanan (NST-015, FR-15).
+    Route::get('/laporan-keuangan', [LaporanKeuanganController::class, 'index'])->name('laporan-keuangan.index');
 
     // Notifikasi dalam sistem (NST-016 Fase 1, FR-16).
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');

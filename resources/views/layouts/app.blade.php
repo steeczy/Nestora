@@ -46,6 +46,14 @@
                            href="{{ route('pengelola.tagihan.index') }}">Tagihan</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.riwayat-pembayaran.*') ? 'active' : '' }}"
+                           href="{{ route('pengelola.riwayat-pembayaran.index') }}">Riwayat Pembayaran</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.laporan-keuangan.*') ? 'active' : '' }}"
+                           href="{{ route('pengelola.laporan-keuangan.index') }}">Laporan Keuangan</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link px-3 py-2 d-flex align-items-center justify-content-between {{ request()->routeIs('pengelola.notifikasi.*') ? 'active' : '' }}"
                            href="{{ route('pengelola.notifikasi.index') }}">
                             <span>Notifikasi</span>
@@ -146,6 +154,10 @@
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.riwayat-pembayaran.*') ? 'active' : '' }}"
                                href="{{ route('pengelola.riwayat-pembayaran.index') }}">Riwayat Pembayaran</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.laporan-keuangan.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.laporan-keuangan.index') }}">Laporan Keuangan</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 d-flex align-items-center justify-content-between {{ request()->routeIs('pengelola.notifikasi.*') ? 'active' : '' }}"
