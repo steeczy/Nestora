@@ -56,6 +56,10 @@
                         <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.checkout.*') ? 'active' : '' }}"
                            href="{{ route('penghuni.checkout.index') }}">Pengajuan Check-out</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.tagihan.*') ? 'active' : '' }}"
+                           href="{{ route('penghuni.tagihan.index') }}">Tagihan</a>
+                    </li>
                 @endif
             </ul>
         </nav>
@@ -115,6 +119,10 @@
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.checkout.*') ? 'active' : '' }}"
                                href="{{ route('penghuni.checkout.index') }}">Pengajuan Check-out</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.tagihan.*') ? 'active' : '' }}"
+                               href="{{ route('penghuni.tagihan.index') }}">Tagihan</a>
                         </li>
                     @endif
                 </ul>

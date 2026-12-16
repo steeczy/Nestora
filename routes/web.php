@@ -14,6 +14,7 @@ use App\Http\Controllers\PemesananPengelolaController;
 use App\Http\Controllers\PenghuniDashboardController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\TagihanController;
+use App\Http\Controllers\TagihanPenghuniController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -74,6 +75,10 @@ Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni
     Route::get('/checkout', [CheckoutPenghuniController::class, 'index'])->name('checkout.index');
     Route::get('/checkout/{detail}', [CheckoutPenghuniController::class, 'show'])->name('checkout.show');
     Route::post('/checkout/{detail}/ajukan', [CheckoutPenghuniController::class, 'ajukan'])->name('checkout.ajukan');
+
+    // Melihat tagihan sewa milik sendiri (NST-013, FR-13).
+    Route::get('/tagihan', [TagihanPenghuniController::class, 'index'])->name('tagihan.index');
+    Route::get('/tagihan/{tagihan}', [TagihanPenghuniController::class, 'show'])->name('tagihan.show');
 });
 
 /*
