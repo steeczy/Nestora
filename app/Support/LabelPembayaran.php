@@ -18,20 +18,14 @@ class LabelPembayaran
     {
         $raw = (string) $pembayaran->getRawOriginal('metode');
 
-        return match ($raw) {
-            MetodePembayaran::Tunai->value => MetodePembayaran::Tunai->label(),
-            default => self::format($raw),
-        };
+        return MetodePembayaran::tryFrom($raw)?->label() ?? self::format($raw);
     }
 
     public static function statusTransaksi(Pembayaran $pembayaran): string
     {
         $raw = (string) $pembayaran->getRawOriginal('status_transaksi');
 
-        return match ($raw) {
-            StatusTransaksiPembayaran::Berhasil->value => StatusTransaksiPembayaran::Berhasil->label(),
-            default => self::format($raw),
-        };
+        return StatusTransaksiPembayaran::tryFrom($raw)?->label() ?? self::format($raw);
     }
 
     private static function format(string $raw): string

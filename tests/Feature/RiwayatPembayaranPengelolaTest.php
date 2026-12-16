@@ -251,7 +251,7 @@ class RiwayatPembayaranPengelolaTest extends TestCase
             ->assertOk()
             ->assertSee('400.000')
             ->assertSee('600.000')
-            ->assertSee('Pending')
+            ->assertSee('Menunggu Pembayaran')
             ->assertSee('Berhasil');
 
         $item = $response->viewData('daftar')->items()[0];

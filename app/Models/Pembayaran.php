@@ -30,6 +30,10 @@ class Pembayaran extends Model
         'bukti_bayar',
         'status_transaksi',
         'order_id',
+        'status_midtrans',
+        'midtrans_transaction_id',
+        'payment_type',
+        'fraud_status',
     ];
 
     protected function casts(): array
