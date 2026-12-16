@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\MonitoringTagihanService;
 use Illuminate\View\View;
 
 /**
- * Dashboard Pengelola Kost.
- *
- * Tahap 1 hanya menyediakan kerangka: isi ringkasan (FR-12, FR-17) menyusul
- * pada tahap tagihan dan grafik pendapatan.
+ * Dashboard Pengelola Kost: ringkasan dan monitoring tagihan (NST-012).
  */
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly MonitoringTagihanService $monitoringTagihanService,
+    ) {}
+
     public function index(): View
     {
-        return view('pengelola.dashboard');
+        return view('pengelola.dashboard', $this->monitoringTagihanService->dataDashboard());
     }
 }
