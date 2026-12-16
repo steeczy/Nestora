@@ -24,6 +24,7 @@ class PembayaranService
     public function __construct(
         private readonly StatusTagihanService $statusTagihanService,
         private readonly NotifikasiService $notifikasiService,
+        private readonly PembayaranOnlineService $pembayaranOnlineService,
     ) {}
 
     /**
@@ -50,6 +51,8 @@ class PembayaranService
             }
 
             $sisa = bcsub($nominal, $sudahDibayar, 2);
+
+            $this->pembayaranOnlineService->pastikanTanpaTransaksiOnlineAktif($terkunci);
 
             if (bccomp($jumlahNominal, $sisa, 2) > 0) {
                 throw new DomainException("Nominal pembayaran melebihi sisa tagihan ({$sisa}).");
