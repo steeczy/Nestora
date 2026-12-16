@@ -1,7 +1,7 @@
 @extends('layouts.base')
 
 @section('body')
-<div class="d-flex min-vh-100">
+<div class="nestora-app d-flex min-vh-100">
     <aside class="sidebar d-none d-lg-flex flex-column">
         <div class="d-flex align-items-center gap-2 px-4 py-4">
             <span class="brand-mark">N</span>
@@ -60,6 +60,10 @@
                         <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.tagihan.*') ? 'active' : '' }}"
                            href="{{ route('penghuni.tagihan.index') }}">Tagihan</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.riwayat-pembayaran.*') ? 'active' : '' }}"
+                           href="{{ route('penghuni.riwayat-pembayaran.index') }}">Riwayat Pembayaran</a>
+                    </li>
                 @endif
             </ul>
         </nav>
@@ -72,7 +76,7 @@
 
     <div class="flex-grow-1 min-w-0">
         {{-- Navigasi mobile: sidebar disembunyikan di layar kecil. --}}
-        <nav class="app-nav-mobile d-lg-none border-bottom bg-white">
+        <nav class="app-nav-mobile d-lg-none border-bottom">
             <div class="d-flex align-items-center justify-content-between px-3 py-2">
                 <span class="fw-semibold" style="font-size:.875rem">Nestora</span>
                 <button class="btn btn-sm btn-outline-nestora" type="button"
@@ -107,6 +111,10 @@
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.tagihan.*') ? 'active' : '' }}"
                                href="{{ route('pengelola.tagihan.index') }}">Tagihan</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.riwayat-pembayaran.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.riwayat-pembayaran.index') }}">Riwayat Pembayaran</a>
+                        </li>
                     @elseif (auth()->user()->isPenghuni())
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.dashboard') ? 'active' : '' }}"
@@ -124,6 +132,10 @@
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.tagihan.*') ? 'active' : '' }}"
                                href="{{ route('penghuni.tagihan.index') }}">Tagihan</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.riwayat-pembayaran.*') ? 'active' : '' }}"
+                               href="{{ route('penghuni.riwayat-pembayaran.index') }}">Riwayat Pembayaran</a>
+                        </li>
                     @endif
                 </ul>
 
@@ -134,9 +146,9 @@
             </div>
         </nav>
 
-        <header class="border-bottom bg-white sticky-top">
-            <div class="d-flex align-items-center justify-content-between px-3 px-sm-4 py-3">
-                <div class="text-secondary" style="font-size:.875rem">
+        <header class="app-header sticky-top">
+            <div class="app-header-inner d-flex align-items-center justify-content-between px-3 px-sm-4 py-3">
+                <div class="app-breadcrumb text-secondary">
                     @yield('breadcrumb', 'Beranda')
                 </div>
                 <div class="d-flex align-items-center gap-2 border-start ps-3">
@@ -152,7 +164,7 @@
             </div>
         </header>
 
-        <main class="container-fluid px-3 px-sm-4 py-4" style="max-width:72rem">
+        <main class="container-fluid app-main px-3 px-sm-4 py-4">
             @if (session('status'))
                 <div class="alert alert-success" role="alert">{{ session('status') }}</div>
             @endif

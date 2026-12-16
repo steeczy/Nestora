@@ -134,7 +134,7 @@
         </div>
     </div>
 
-    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top app-form-actions">
         <button type="submit" class="btn btn-nestora px-4">
             {{ $isEdit ? 'Simpan Perubahan' : 'Simpan' }}
         </button>

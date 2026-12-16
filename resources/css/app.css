@@ -37,28 +37,95 @@ body {
 }
 
 .btn-nestora {
-    background: var(--nestora-ink);
+    background: var(--nestora-app-primary, #536B56);
     color: #fff;
-    border-color: var(--nestora-ink);
+    border-color: var(--nestora-app-primary, #536B56);
+    border-radius: .625rem;
+    font-weight: 500;
+    font-size: .875rem;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
 .btn-nestora:hover,
 .btn-nestora:focus {
-    background: #3f4642;
-    border-color: #3f4642;
+    background: var(--nestora-app-primary-hover, #344B38);
+    border-color: var(--nestora-app-primary-hover, #344B38);
     color: #fff;
 }
 
+.btn-nestora:active {
+    background: #2b3d30;
+    border-color: #2b3d30;
+    color: #fff;
+}
+
+.btn-nestora:disabled,
+.btn-nestora.disabled {
+    background: var(--nestora-app-primary, #536B56);
+    border-color: var(--nestora-app-primary, #536B56);
+    color: #fff;
+    opacity: .6;
+}
+
 .btn-outline-nestora {
-    border-color: var(--nestora-line);
-    color: var(--nestora-ink);
-    background: #fff;
+    border-color: var(--nestora-app-primary, #536B56);
+    color: var(--nestora-app-primary, #536B56);
+    background: var(--nestora-app-surface, #FFFDF8);
+    border-radius: .625rem;
+    font-weight: 500;
+    font-size: .875rem;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
 .btn-outline-nestora:hover {
-    border-color: var(--nestora-ink);
-    color: var(--nestora-ink);
-    background: #f9faf8;
+    border-color: var(--nestora-app-primary, #536B56);
+    color: var(--nestora-app-secondary-deep, #3D5243);
+    background: var(--nestora-app-secondary-soft, #E4EBE4);
+}
+
+.btn-outline-nestora:active {
+    border-color: var(--nestora-app-secondary-deep, #3D5243);
+    color: var(--nestora-app-secondary-deep, #3D5243);
+    background: #d7e1d7;
+}
+
+.btn-outline-nestora:disabled,
+.btn-outline-nestora.disabled {
+    border-color: var(--nestora-app-border, #E5E8E4);
+    color: var(--nestora-app-text-secondary, #5F6661);
+    background: var(--nestora-app-surface, #FFFDF8);
+    opacity: .65;
+}
+
+.btn-secondary-nestora {
+    background: var(--nestora-app-secondary, #809482);
+    border-color: var(--nestora-app-secondary, #809482);
+    color: #fff;
+    border-radius: .625rem;
+    font-weight: 500;
+    font-size: .875rem;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn-secondary-nestora:hover,
+.btn-secondary-nestora:focus {
+    background: var(--nestora-app-primary, #536B56);
+    border-color: var(--nestora-app-primary, #536B56);
+    color: #fff;
+}
+
+.btn-secondary-nestora:active {
+    background: var(--nestora-app-primary-hover, #344B38);
+    border-color: var(--nestora-app-primary-hover, #344B38);
+    color: #fff;
+}
+
+.btn-secondary-nestora:disabled,
+.btn-secondary-nestora.disabled {
+    background: var(--nestora-app-secondary, #809482);
+    border-color: var(--nestora-app-secondary, #809482);
+    color: #fff;
+    opacity: .6;
 }
 
 .card {
@@ -68,26 +135,32 @@ body {
 
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--nestora-sage);
-    box-shadow: 0 0 0 .2rem rgba(128, 148, 130, .25);
+    border-color: var(--nestora-app-secondary, #809482);
+    box-shadow: 0 0 0 .2rem rgba(83, 107, 86, .2);
 }
 
-.label-mono {
-    font-size: .6875rem;
+.label-mono,
+.label-section {
+    font-size: .75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .08em;
-    color: #707873;
+    color: var(--nestora-app-text-secondary, #5F6661);
 }
 
 .badge-soft-sage {
-    background: var(--nestora-sage-soft);
-    color: var(--nestora-sage-deep);
+    background: var(--nestora-app-secondary-soft, #E4EBE4);
+    color: var(--nestora-app-secondary-deep, #3D5243);
 }
 
 .badge-soft-beige {
-    background: var(--nestora-beige);
+    background: var(--nestora-app-beige, #E7E2D8);
     color: #5c533f;
+}
+
+.badge-soft-neutral {
+    background: #efeae0;
+    color: var(--nestora-app-text-secondary, #5F6661);
 }
 
 .brand-mark {
@@ -104,46 +177,261 @@ body {
 
 .sidebar {
     width: 16rem;
-    border-right: 1px solid var(--nestora-line);
-    background: #fff;
+    border-right: 1px solid var(--nestora-app-border, #E5E8E4);
+    background: var(--nestora-app-surface, #FFFDF8);
 }
 
 .sidebar .nav-link {
-    color: #3f4642;
+    color: var(--nestora-app-text-secondary, #5F6661);
     border-radius: .5rem;
     font-size: .875rem;
     font-weight: 500;
+    transition: background-color 150ms ease, color 150ms ease;
 }
 
 .sidebar .nav-link.active {
-    background: var(--nestora-ink);
+    background: var(--nestora-app-primary, #536B56);
     color: #fff;
 }
 
 .sidebar .nav-link:hover:not(.active) {
-    background: #f1f2ef;
+    background: var(--nestora-app-secondary-soft, #E4EBE4);
+    color: var(--nestora-app-secondary-deep, #3D5243);
 }
 
 /* Navigasi mobile memakai gaya tautan yang sama dengan sidebar desktop. */
 .app-nav-mobile .nav-link {
-    color: #3f4642;
+    color: var(--nestora-app-text-secondary, #5F6661);
     border-radius: .5rem;
     font-size: .875rem;
     font-weight: 500;
+    transition: background-color 150ms ease, color 150ms ease;
 }
 
 .app-nav-mobile .nav-link.active {
-    background: var(--nestora-ink);
+    background: var(--nestora-app-primary, #536B56);
     color: #fff;
 }
 
 .app-nav-mobile .nav-link:hover:not(.active) {
-    background: #f1f2ef;
+    background: var(--nestora-app-secondary-soft, #E4EBE4);
+    color: var(--nestora-app-secondary-deep, #3D5243);
 }
 
 :focus-visible {
     outline: 2px solid var(--nestora-sage);
     outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * NESTORA INTERNAL DESIGN SYSTEM
+ * Fondasi visual aplikasi internal (Pengelola, Penghuni, Auth).
+ * Tidak memengaruhi landing page yang di-scope .nestora-public.
+ * -------------------------------------------------------------------------- */
+.nestora-app {
+    --nestora-app-primary: #536B56;
+    --nestora-app-primary-hover: #344B38;
+    --nestora-app-secondary: #809482;
+    --nestora-app-secondary-soft: #E4EBE4;
+    --nestora-app-secondary-deep: #3D5243;
+    --nestora-app-background: #F6F1E8;
+    --nestora-app-surface: #FFFDF8;
+    --nestora-app-text-primary: #202522;
+    --nestora-app-text-secondary: #5F6661;
+    --nestora-app-border: #E5E8E4;
+    --nestora-app-beige: #E7E2D8;
+    --nestora-app-espresso: #463B34;
+
+    background: var(--nestora-app-background);
+    color: var(--nestora-app-text-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.nestora-app .card {
+    background: var(--nestora-app-surface);
+    border-color: var(--nestora-app-border);
+    border-radius: .75rem;
+}
+
+.nestora-app .card.card-elevated {
+    box-shadow: 0 8px 24px rgba(70, 59, 52, .06);
+}
+
+.nestora-app .text-secondary {
+    color: var(--nestora-app-text-secondary) !important;
+}
+
+.nestora-app .card-header {
+    background: var(--nestora-app-surface);
+    border-bottom-color: var(--nestora-app-border);
+}
+
+.nestora-app .border,
+.nestora-app .border-top,
+.nestora-app .border-bottom,
+.nestora-app .border-start,
+.nestora-app .border-end {
+    border-color: var(--nestora-app-border) !important;
+}
+
+.nestora-app .table {
+    --bs-table-bg: transparent;
+    font-size: .875rem;
+    color: var(--nestora-app-text-primary);
+    border-color: var(--nestora-app-border);
+}
+
+.nestora-app .table thead th {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--nestora-app-text-secondary);
+    background: #f7f3ea;
+    border-bottom-color: var(--nestora-app-border);
+}
+
+.nestora-app .table td {
+    vertical-align: middle;
+    border-color: var(--nestora-app-border);
+}
+
+.nestora-app .form-control,
+.nestora-app .form-select {
+    background-color: var(--nestora-app-surface);
+    border-color: var(--nestora-app-border);
+    color: var(--nestora-app-text-primary);
+}
+
+.nestora-app .form-control:focus,
+.nestora-app .form-select:focus {
+    border-color: var(--nestora-app-primary);
+    box-shadow: 0 0 0 .2rem rgba(83, 107, 86, .2);
+}
+
+.nestora-app .form-check-input:checked {
+    background-color: var(--nestora-app-primary);
+    border-color: var(--nestora-app-primary);
+}
+
+.nestora-app .form-control::placeholder {
+    color: #8a918b;
+}
+
+.nestora-app .alert-success {
+    background: var(--nestora-app-secondary-soft);
+    border-color: #c9d8c9;
+    color: var(--nestora-app-secondary-deep);
+}
+
+.nestora-app .alert-danger {
+    background: #f8e8e6;
+    border-color: #e8c3bd;
+    color: #7a2e25;
+}
+
+.nestora-app .alert-warning {
+    background: #f7efe0;
+    border-color: #e6d3b0;
+    color: #6b4e1f;
+}
+
+.nestora-app .alert-info {
+    background: #e8eff0;
+    border-color: #c5d6d8;
+    color: #35565b;
+}
+
+.nestora-app .app-header {
+    background: var(--nestora-app-surface);
+    border-bottom: 1px solid var(--nestora-app-border);
+}
+
+.nestora-app .app-nav-mobile {
+    background: var(--nestora-app-surface);
+    border-bottom-color: var(--nestora-app-border) !important;
+}
+
+.nestora-app .app-empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+}
+
+.nestora-app .app-empty-state .app-empty-icon {
+    width: 4rem;
+    height: 4rem;
+    margin: 0 auto 1rem;
+    border-radius: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nestora-app-secondary-soft);
+    color: var(--nestora-app-secondary-deep);
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.nestora-app .app-page-title {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--nestora-app-text-primary);
+    margin-bottom: .25rem;
+}
+
+@media (min-width: 576px) {
+    .nestora-app .app-page-title {
+        font-size: 1.875rem;
+    }
+}
+
+.nestora-app .app-text-body {
+    font-size: .9375rem;
+    line-height: 1.6;
+}
+
+.nestora-app .app-text-meta {
+    font-size: .8125rem;
+    color: var(--nestora-app-text-secondary);
+}
+
+.nestora-app .app-text-caption {
+    font-size: .75rem;
+    color: var(--nestora-app-text-secondary);
+}
+
+@media (max-width: 575.98px) {
+    .sidebar.show-mobile,
+    .nestora-app .app-nav-mobile .btn,
+    .nestora-app .app-nav-mobile .nav-link {
+        min-height: 44px;
+    }
+
+    .nestora-app .app-nav-mobile .nav-link {
+        display: flex;
+        align-items: center;
+    }
+
+    .nestora-app .app-nav-mobile > div > .btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .nestora-app > .flex-grow-1 > main > * .btn:not(.btn-sm),
+    .nestora-app .app-empty-state .btn {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-nestora,
+    .btn-outline-nestora,
+    .btn-secondary-nestora,
+    .sidebar .nav-link,
+    .app-nav-mobile .nav-link {
+        transition: none;
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -968,5 +1256,868 @@ body {
     .public-closing-mark.is-pending .public-brand-stroke {
         stroke-dashoffset: 0;
         transition: none;
+    }
+}
+
+
+/* NST-014 UI/UX REFINEMENT — scoped to internal app only */
+.nestora-app .riwayat-header {
+    margin-bottom: 1.5rem;
+}
+
+.nestora-app .riwayat-subtitle {
+    max-width: 42rem;
+    margin-bottom: 0;
+}
+
+.nestora-app .riwayat-filter-card .card-body {
+    padding: 1.25rem;
+}
+
+.nestora-app .riwayat-filter-actions {
+    display: flex;
+    gap: .5rem;
+    align-items: stretch;
+}
+
+.nestora-app .riwayat-filter-actions .btn {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+}
+
+@media (min-width: 576px) {
+    .nestora-app .riwayat-filter-actions {
+        align-items: center;
+    }
+
+    .nestora-app .riwayat-filter-actions .btn {
+        flex: 0 0 auto;
+        min-height: 0;
+    }
+}
+
+.nestora-app .riwayat-bill-card {
+    overflow: hidden;
+    border-radius: 1rem;
+}
+
+.nestora-app .riwayat-bill-card .card-body {
+    padding: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .nestora-app .riwayat-bill-card .card-body {
+        padding: 1.5rem;
+    }
+}
+
+.nestora-app .riwayat-bill-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.125rem;
+}
+
+.nestora-app .riwayat-bill-identity {
+    min-width: 0;
+}
+
+.nestora-app .riwayat-bill-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .375rem;
+}
+
+.nestora-app .riwayat-bill-name {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+    color: var(--nestora-app-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .riwayat-bill-room {
+    font-size: .8125rem;
+    color: var(--nestora-app-text-secondary);
+    margin-bottom: .5rem;
+}
+
+.nestora-app .riwayat-bill-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem .75rem;
+    margin: 0;
+}
+
+.nestora-app .riwayat-bill-meta > div {
+    min-width: 0;
+}
+
+.nestora-app .riwayat-bill-meta dt {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--nestora-app-text-secondary);
+    margin-bottom: .125rem;
+}
+
+.nestora-app .riwayat-bill-meta dd {
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--nestora-app-text-primary);
+    margin: 0;
+}
+
+@media (min-width: 768px) {
+    .nestora-app .riwayat-bill-meta {
+        grid-template-columns: repeat(3, auto);
+        gap: .375rem 1.25rem;
+    }
+}
+
+.nestora-app .riwayat-summary-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .5rem;
+    padding: .875rem;
+    margin-bottom: 1.125rem;
+    border: 1px solid var(--nestora-app-border);
+    border-radius: .75rem;
+    background: #faf7f0;
+}
+
+@media (min-width: 576px) {
+    .nestora-app .riwayat-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.nestora-app .riwayat-summary-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    min-width: 0;
+}
+
+@media (min-width: 576px) {
+    .nestora-app .riwayat-summary-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .25rem;
+        padding: .125rem .5rem;
+    }
+
+    .nestora-app .riwayat-summary-item:first-child {
+        padding-left: 0;
+    }
+
+    .nestora-app .riwayat-summary-item:not(:first-child) {
+        border-left: 1px solid var(--nestora-app-border);
+    }
+}
+
+.nestora-app .riwayat-summary-label {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--nestora-app-text-secondary);
+}
+
+.nestora-app .riwayat-summary-value {
+    font-size: .9375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--nestora-app-text-primary);
+    white-space: nowrap;
+}
+
+.nestora-app .riwayat-summary-value.is-primary {
+    color: var(--nestora-app-primary);
+}
+
+.nestora-app .riwayat-tx-heading {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--nestora-app-text-secondary);
+    margin-bottom: .5rem;
+}
+
+.nestora-app .riwayat-tx-inline-empty {
+    border: 1px dashed var(--nestora-app-border);
+    border-radius: .625rem;
+    background: transparent;
+    color: var(--nestora-app-text-secondary);
+    font-size: .8125rem;
+    padding: .625rem .875rem;
+    margin: 0;
+}
+
+.nestora-app .riwayat-tx-table {
+    border: 1px solid var(--nestora-app-border);
+    border-radius: .75rem;
+    overflow: hidden;
+    margin: 0;
+}
+
+.nestora-app .riwayat-tx-table thead th {
+    padding-top: .625rem;
+    padding-bottom: .625rem;
+}
+
+.nestora-app .riwayat-tx-table tbody td {
+    padding-top: .625rem;
+    padding-bottom: .625rem;
+    vertical-align: middle;
+}
+
+.nestora-app .riwayat-tx-amount {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.nestora-app .riwayat-tx-list {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+}
+
+.nestora-app .riwayat-tx-card {
+    border: 1px solid var(--nestora-app-border);
+    border-radius: .75rem;
+    background: #fff;
+    padding: .875rem;
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+}
+
+.nestora-app .riwayat-tx-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem .75rem;
+}
+
+.nestora-app .riwayat-tx-card-date {
+    font-size: .75rem;
+    color: var(--nestora-app-text-secondary);
+}
+
+.nestora-app .riwayat-tx-card-month {
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--nestora-app-text-primary);
+}
+
+.nestora-app .riwayat-tx-card-amount {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--nestora-app-primary);
+    line-height: 1.25;
+}
+
+.nestora-app .riwayat-tx-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem .75rem;
+    margin: 0;
+    padding-top: .625rem;
+    border-top: 1px solid var(--nestora-app-border);
+}
+
+.nestora-app .riwayat-tx-card-grid > div {
+    min-width: 0;
+}
+
+.nestora-app .riwayat-tx-card-grid dt {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--nestora-app-text-secondary);
+    margin-bottom: .125rem;
+}
+
+.nestora-app .riwayat-tx-card-grid dd {
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--nestora-app-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .riwayat-tx-badge {
+    font-size: .75rem;
+}
+
+/* Penghuni — desktop table & responsive transaction cards */
+.nestora-app .riwayat-penghuni-table {
+    margin-bottom: 0;
+}
+
+.nestora-app .riwayat-penghuni-table thead th {
+    white-space: nowrap;
+    padding: .75rem .875rem;
+}
+
+.nestora-app .riwayat-penghuni-table tbody td {
+    padding: .875rem;
+    vertical-align: middle;
+}
+
+.nestora-app .riwayat-penghuni-cards {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.nestora-app .riwayat-penghuni-card {
+    border: 1px solid var(--nestora-app-border);
+    border-radius: .875rem;
+    background: #fff;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.nestora-app .riwayat-penghuni-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem .75rem;
+}
+
+.nestora-app .riwayat-penghuni-card-room {
+    font-size: .9375rem;
+    font-weight: 700;
+    color: var(--nestora-app-text-primary);
+    line-height: 1.3;
+}
+
+.nestora-app .riwayat-penghuni-card-tipe {
+    font-size: .75rem;
+    color: var(--nestora-app-text-secondary);
+}
+
+.nestora-app .riwayat-penghuni-card-period {
+    font-size: .75rem;
+    color: var(--nestora-app-text-secondary);
+}
+
+.nestora-app .riwayat-penghuni-card-amount {
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--nestora-app-primary);
+    line-height: 1.25;
+}
+
+.nestora-app .riwayat-penghuni-card-detail {
+    width: 100%;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 575.98px) {
+    .nestora-app .riwayat-filter-card .card-body {
+        padding: 1rem;
+    }
+
+    .nestora-app .riwayat-bill-card .card-body {
+        padding: 1rem;
+    }
+
+    .nestora-app .riwayat-tx-card,
+    .nestora-app .riwayat-penghuni-card {
+        padding: .875rem;
+    }
+
+    .nestora-app .riwayat-summary-value {
+        font-size: .875rem;
+    }
+}
+
+
+/* NESTORA RESPONSIVE REFINEMENT — INTERNAL PAGES */
+.nestora-app {
+    width: 100%;
+}
+
+.nestora-app > .flex-grow-1 {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.nestora-app .app-main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.nestora-app .row > * {
+    min-width: 0;
+}
+
+.nestora-app .table-responsive {
+    max-width: 100%;
+}
+
+.nestora-app .app-header-inner {
+    gap: .5rem .75rem;
+}
+
+.nestora-app .app-breadcrumb {
+    min-width: 0;
+    font-size: .8125rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .app-breadcrumb > :last-child {
+    white-space: normal;
+}
+
+.nestora-app .app-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.nestora-app .app-page-head-copy {
+    min-width: 0;
+    flex: 1 1 16rem;
+}
+
+.nestora-app .app-page-head-copy p {
+    max-width: 44rem;
+}
+
+.nestora-app .app-page-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .25rem;
+}
+
+.nestora-app .app-page-title-row .app-page-title {
+    margin-bottom: 0;
+}
+
+.nestora-app .app-card-body {
+    padding: 1rem;
+}
+
+@media (min-width: 576px) {
+    .nestora-app .app-card-body {
+        padding: 1.5rem;
+    }
+}
+
+.nestora-app .app-detail-text {
+    font-size: .9375rem;
+}
+
+.nestora-app .app-dl dt {
+    color: var(--nestora-app-text-secondary);
+    font-weight: 400;
+}
+
+@media (max-width: 575.98px) {
+    .nestora-app .app-dl dt {
+        margin-bottom: .125rem !important;
+    }
+
+    .nestora-app .app-dl dd {
+        margin-bottom: .875rem !important;
+        overflow-wrap: anywhere;
+    }
+
+    .nestora-app .app-dl dd:last-child {
+        margin-bottom: 0 !important;
+    }
+}
+
+.nestora-app .app-action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.nestora-app .app-mobile-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 575.98px) {
+    .nestora-app .app-page-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: .75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .nestora-app .app-page-head-copy {
+        flex-basis: auto;
+    }
+
+    .nestora-app .app-page-head > form,
+    .nestora-app .app-page-head > .btn,
+    .nestora-app .app-page-head > form > .btn {
+        width: 100%;
+    }
+
+    .nestora-app .app-action-buttons {
+        flex-direction: column;
+    }
+
+    .nestora-app .app-action-buttons > .btn,
+    .nestora-app .app-action-buttons > form {
+        width: 100%;
+    }
+
+    .nestora-app .app-action-buttons > .btn {
+        min-height: 44px;
+    }
+}
+
+/* Mobile nav touch targets across all collapsed-nav breakpoints */
+@media (max-width: 991.98px) {
+    .nestora-app .app-nav-mobile .btn,
+    .nestora-app .app-nav-mobile .nav-link {
+        min-height: 44px;
+    }
+
+    .nestora-app .app-nav-mobile .nav-link {
+        display: flex;
+        align-items: center;
+    }
+
+    .nestora-app .app-nav-mobile > div > .btn {
+        min-width: 44px;
+    }
+}
+
+/* Shared mobile card list */
+.nestora-app .app-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.nestora-app .app-mobile-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding: .875rem;
+    border: 1px solid var(--nestora-app-border);
+    border-radius: .875rem;
+    background: var(--nestora-app-surface);
+}
+
+@media (min-width: 576px) {
+    .nestora-app .app-mobile-card {
+        padding: 1rem;
+    }
+}
+
+.nestora-app .app-mobile-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem .75rem;
+    min-width: 0;
+}
+
+.nestora-app .app-mobile-card-title {
+    font-size: .9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--nestora-app-text-primary);
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+.nestora-app .app-mobile-card-sub {
+    font-size: .8125rem;
+    color: var(--nestora-app-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .app-mobile-card .badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .app-mobile-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .625rem .75rem;
+    margin: 0;
+}
+
+.nestora-app .app-mobile-meta > div {
+    min-width: 0;
+}
+
+.nestora-app .app-mobile-meta dt,
+.nestora-app .app-kv-row dt {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--nestora-app-text-secondary);
+    margin-bottom: .125rem;
+}
+
+.nestora-app .app-mobile-meta dd,
+.nestora-app .app-kv-row dd {
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--nestora-app-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .app-mobile-meta .is-wide {
+    grid-column: 1 / -1;
+}
+
+.nestora-app .app-kv-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border-top: 1px solid var(--nestora-app-border);
+    padding-top: .625rem;
+    gap: .375rem;
+}
+
+.nestora-app .app-kv-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.nestora-app .app-kv-row dt {
+    margin: 0;
+    flex: 0 1 auto;
+}
+
+.nestora-app .app-kv-row dd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.nestora-app .app-mobile-amount {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    color: var(--nestora-app-primary);
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .app-mobile-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-top: .625rem;
+    border-top: 1px solid var(--nestora-app-border);
+}
+
+.nestora-app .app-mobile-card-actions > .btn,
+.nestora-app .app-mobile-card-actions > form {
+    flex: 1 1 auto;
+}
+
+.nestora-app .app-mobile-card-actions > .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nestora-app .app-mobile-card > .app-mobile-btn,
+.nestora-app .app-mobile-pay .btn {
+    width: 100%;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nestora-app .app-mobile-pay {
+    margin-top: .25rem;
+    padding: .75rem;
+    border-radius: .75rem;
+    background: #faf7f0;
+    border: 1px solid var(--nestora-app-border);
+}
+
+.nestora-app .app-mobile-pay .form-control {
+    min-height: 44px;
+}
+
+.nestora-app .app-detail-actions {
+    margin-top: 1rem;
+}
+
+/* Forms, inputs, modals on small screens */
+@media (max-width: 991.98px) {
+    .nestora-app .form-control,
+    .nestora-app .form-select {
+        min-height: 44px;
+    }
+
+    .nestora-app .form-control-sm,
+    .nestora-app .form-select-sm {
+        min-height: 44px;
+        font-size: 1rem;
+    }
+
+    .nestora-app .btn:not(.btn-sm):not(.btn-close) {
+        min-height: 44px;
+    }
+}
+
+.nestora-app .app-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+@media (max-width: 575.98px) {
+    .nestora-app .app-form-actions {
+        flex-direction: column;
+    }
+
+    .nestora-app .app-form-actions > .btn {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .nestora-app .app-card-body {
+        padding: 1rem;
+    }
+
+    .nestora-app .app-page-title {
+        font-size: 1.375rem;
+    }
+}
+
+.nestora-app .modal-dialog {
+    margin: .75rem auto;
+}
+
+.nestora-app .modal-footer {
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.nestora-app .modal-footer > * {
+    margin: 0;
+}
+
+@media (max-width: 575.98px) {
+    .nestora-app .modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .nestora-app .modal-footer > .btn,
+    .nestora-app .modal-footer > form,
+    .nestora-app .modal-footer > form > .btn {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+/* Dashboard monitoring & compact summary cards */
+.nestora-app .app-stat-value {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: 1.625rem;
+    line-height: 1.1;
+    margin-bottom: .25rem;
+}
+
+.nestora-app .app-stat-label {
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .app-notif-list {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nestora-app .app-notif-item {
+    border-left: 3px solid var(--nestora-app-border);
+    padding-left: .875rem;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .app-tarif-list {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.nestora-app .app-tarif-item {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    font-size: .8125rem;
+}
+
+.nestora-app .app-tarif-item span:last-child {
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .nestora-app .app-tarif-item span:last-child {
+        white-space: normal;
+    }
+}
+
+
+@media (min-width: 576px) {
+    .nestora-app .app-mobile-btn.w-sm-auto {
+        width: auto !important;
+        min-width: 12rem;
     }
 }

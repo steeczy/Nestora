@@ -13,6 +13,8 @@ use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\PemesananPengelolaController;
 use App\Http\Controllers\PenghuniDashboardController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\RiwayatPembayaranPengelolaController;
+use App\Http\Controllers\RiwayatPembayaranPenghuniController;
 use App\Http\Controllers\TagihanController;
 use App\Http\Controllers\TagihanPenghuniController;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +81,9 @@ Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni
     // Melihat tagihan sewa milik sendiri (NST-013, FR-13).
     Route::get('/tagihan', [TagihanPenghuniController::class, 'index'])->name('tagihan.index');
     Route::get('/tagihan/{tagihan}', [TagihanPenghuniController::class, 'show'])->name('tagihan.show');
+
+    // Riwayat pembayaran milik sendiri (NST-014, FR-14).
+    Route::get('/riwayat-pembayaran', [RiwayatPembayaranPenghuniController::class, 'index'])->name('riwayat-pembayaran.index');
 });
 
 /*
@@ -121,4 +126,7 @@ Route::middleware(['auth', 'role:pengelola'])->prefix('pengelola')->name('pengel
     Route::post('/tagihan/{tagihan}/bayar', [PembayaranController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('tagihan.bayar');
+
+    // Riwayat tagihan dan pembayaran seluruh penghuni (NST-014, FR-14).
+    Route::get('/riwayat-pembayaran', [RiwayatPembayaranPengelolaController::class, 'index'])->name('riwayat-pembayaran.index');
 });

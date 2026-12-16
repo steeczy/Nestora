@@ -10,15 +10,17 @@
 @endsection
 
 @section('content')
-<div class="mb-4">
-    <h1 class="h3 fw-semibold mb-1">Edit Kamar {{ $kamar->no_kamar }}</h1>
-    <p class="text-secondary mb-0" style="font-size:.875rem">
-        Perbarui informasi kamar atau tarif sewa yang tersedia.
-    </p>
+<div class="app-page-head">
+    <div class="app-page-head-copy">
+        <h1 class="app-page-title">Edit Kamar {{ $kamar->no_kamar }}</h1>
+        <p class="app-text-body text-secondary mb-0">
+            Perbarui informasi kamar atau tarif sewa yang tersedia.
+        </p>
+    </div>
 </div>
 
-<div class="card">
-    <div class="card-body p-4">
+<div class="card card-elevated">
+    <div class="card-body app-card-body">
         @include('pengelola.kamar._form', [
             'kamar' => $kamar,
             'action' => route('pengelola.kamar.update', $kamar),

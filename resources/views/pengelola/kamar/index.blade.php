@@ -7,26 +7,26 @@
 @endsection
 
 @section('content')
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div>
-        <h1 class="h3 fw-semibold mb-1">Data Kamar</h1>
-        <p class="text-secondary mb-0" style="font-size:.875rem">
+<div class="app-page-head">
+    <div class="app-page-head-copy">
+        <h1 class="app-page-title">Data Kamar</h1>
+        <p class="app-text-body text-secondary mb-0">
             Kelola kamar, tarif, dan ketersediaan.
         </p>
     </div>
-    <a href="{{ route('pengelola.kamar.create') }}" class="btn btn-nestora">
+    <a href="{{ route('pengelola.kamar.create') }}" class="btn btn-nestora app-mobile-btn">
         Tambah Kamar
     </a>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-3 mb-sm-4">
     @foreach (\App\Enums\StatusKamar::cases() as $statusItem)
         <div class="col-12 col-sm-4">
-            <div class="card h-100">
-                <div class="card-body p-3 d-flex align-items-center justify-content-between">
+            <div class="card card-elevated h-100">
+                <div class="card-body p-3 d-flex align-items-center justify-content-between gap-2">
                     <div>
                         <div class="label-mono mb-1">{{ $statusItem->label() }}</div>
-                        <div class="h4 fw-semibold mb-0">{{ $ringkasan[$statusItem->value] ?? 0 }}</div>
+                        <div class="app-stat-value mb-0">{{ $ringkasan[$statusItem->value] ?? 0 }}</div>
                     </div>
                     <x-badge-status :status="$statusItem" />
                 </div>
@@ -36,13 +36,11 @@
 </div>
 
 @if ($kamarList->isEmpty())
-    <div class="card">
-        <div class="card-body text-center py-5 px-4">
-            <div class="brand-mark mx-auto mb-3" style="background:var(--nestora-sage-soft);color:var(--nestora-sage-deep)">
-                K
-            </div>
+    <div class="card card-elevated">
+        <div class="card-body app-empty-state">
+            <div class="app-empty-icon mx-auto mb-3">K</div>
             <h2 class="h5 fw-semibold mb-1">Belum ada kamar.</h2>
-            <p class="text-secondary mb-3" style="font-size:.875rem">
+            <p class="app-text-meta text-secondary mb-3">
                 Tambahkan data kamar pertama beserta tarif sewa yang ditawarkan.
             </p>
             <a href="{{ route('pengelola.kamar.create') }}" class="btn btn-nestora">
@@ -51,16 +49,17 @@
         </div>
     </div>
 @else
-    <div class="card">
+    {{-- Desktop: tabel penuh mulai ≥1200px --}}
+    <div class="card card-elevated d-none d-xl-block">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead class="bg-light">
                     <tr>
-                        <th class="label-mono py-3 px-4 border-bottom">Kamar</th>
-                        <th class="label-mono py-3 px-3 border-bottom">Kapasitas</th>
-                        <th class="label-mono py-3 px-3 border-bottom">Tarif Tersedia</th>
-                        <th class="label-mono py-3 px-3 border-bottom">Status</th>
-                        <th class="label-mono py-3 px-4 border-bottom text-end">Aksi</th>
+                        <th scope="col" class="label-mono py-3 px-4 border-bottom">Kamar</th>
+                        <th scope="col" class="label-mono py-3 px-3 border-bottom">Kapasitas</th>
+                        <th scope="col" class="label-mono py-3 px-3 border-bottom">Tarif Tersedia</th>
+                        <th scope="col" class="label-mono py-3 px-3 border-bottom">Status</th>
+                        <th scope="col" class="label-mono py-3 px-4 border-bottom text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -68,12 +67,12 @@
                         <tr>
                             <td class="px-4 py-3">
                                 <div class="fw-semibold">{{ $kamar->no_kamar }}</div>
-                                <div class="text-secondary" style="font-size:.8125rem">{{ $kamar->tipe }}</div>
+                                <div class="app-text-caption">{{ $kamar->tipe }}</div>
                             </td>
-                            <td class="px-3 py-3" style="font-size:.875rem">
+                            <td class="px-3 py-3 app-text-meta">
                                 {{ $kamar->kapasitas }} orang
                             </td>
-                            <td class="px-3 py-3" style="font-size:.875rem">
+                            <td class="px-3 py-3 app-text-meta">
                                 @foreach ($kamar->tarifTersedia() as $label => $harga)
                                     <span class="d-inline-block">{{ $label }} {{ $harga }}</span>@if (! $loop->last)<span class="text-secondary mx-1">&middot;</span>@endif
                                 @endforeach
@@ -121,6 +120,62 @@
         </div>
     </div>
 
+    {{-- Mobile/tablet: kartu kamar vertikal --}}
+    <div class="app-mobile-list d-xl-none">
+        @foreach ($kamarList as $kamar)
+            <article class="app-mobile-card">
+                <div class="app-mobile-card-head">
+                    <div>
+                        <h2 class="app-mobile-card-title">Kamar {{ $kamar->no_kamar }}</h2>
+                        <div class="app-mobile-card-sub">{{ $kamar->tipe }} &middot; Kapasitas {{ $kamar->kapasitas }} orang</div>
+                    </div>
+                    <x-badge-status :status="$kamar->status_kamar" />
+                </div>
+
+                <div class="app-tarif-list">
+                    @foreach ($kamar->tarifTersedia() as $label => $harga)
+                        <div class="app-tarif-item">
+                            <span class="text-secondary">{{ $label }}</span>
+                            <span>{{ $harga }}</span>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="app-mobile-card-actions">
+                    <a href="{{ route('pengelola.kamar.show', $kamar) }}"
+                       class="btn btn-outline-nestora">
+                        Detail
+                    </a>
+                    <a href="{{ route('pengelola.kamar.edit', $kamar) }}"
+                       class="btn btn-outline-nestora">
+                        Edit
+                    </a>
+                    @if ($kamar->bolehDihapus())
+                        <button type="button"
+                                class="btn btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#hapusKamarModal"
+                                data-action="{{ route('pengelola.kamar.destroy', $kamar) }}"
+                                data-no="{{ $kamar->no_kamar }}"
+                                data-tipe="{{ $kamar->tipe }}"
+                                data-kapasitas="{{ $kamar->kapasitas }} orang"
+                                data-status-label="{{ $kamar->status_kamar->label() }}"
+                                data-status-class="{{ $kamar->status_kamar->badgeClass() }}">
+                            Hapus
+                        </button>
+                    @else
+                        <button type="button"
+                                class="btn btn-outline-danger"
+                                disabled
+                                title="Kamar berstatus {{ $kamar->status_kamar->label() }} tidak dapat dihapus">
+                            Hapus
+                        </button>
+                    @endif
+                </div>
+            </article>
+        @endforeach
+    </div>
+
     <div class="modal fade" id="hapusKamarModal" tabindex="-1" aria-labelledby="hapusKamarModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border-radius:.75rem">
@@ -129,7 +184,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
-                    <dl class="row mb-3" style="font-size:.875rem">
+                    <dl class="row app-dl app-text-meta mb-3">
                         <dt class="col-4 text-secondary fw-normal">Nomor Kamar</dt>
                         <dd class="col-8 fw-semibold" id="hapusModalNo"></dd>
 
@@ -144,7 +199,7 @@
                             <span id="hapusModalStatus" class="badge rounded-pill fw-medium"></span>
                         </dd>
                     </dl>
-                    <p class="text-danger mb-0" style="font-size:.875rem">
+                    <p class="text-danger mb-0 app-text-meta">
                         Tindakan ini tidak dapat dibatalkan.
                     </p>
                 </div>

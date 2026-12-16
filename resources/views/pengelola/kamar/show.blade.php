@@ -9,18 +9,18 @@
 @endsection
 
 @section('content')
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div>
-        <div class="d-flex align-items-center gap-2 mb-1">
-            <h1 class="h3 fw-semibold mb-0">Kamar {{ $kamar->no_kamar }}</h1>
+<div class="app-page-head">
+    <div class="app-page-head-copy">
+        <div class="app-page-title-row">
+            <h1 class="app-page-title">Kamar {{ $kamar->no_kamar }}</h1>
             <x-badge-status :status="$kamar->status_kamar" />
         </div>
-        <p class="text-secondary mb-0" style="font-size:.875rem">
+        <p class="app-text-body text-secondary mb-0">
             {{ $kamar->tipe }} &middot; Kapasitas {{ $kamar->kapasitas }} orang
         </p>
     </div>
 
-    <div class="d-flex flex-wrap gap-2">
+    <div class="app-action-buttons">
         <a href="{{ route('pengelola.kamar.index') }}" class="btn btn-outline-nestora">Kembali</a>
         <a href="{{ route('pengelola.kamar.edit', $kamar) }}" class="btn btn-nestora">Edit</a>
         @if ($kamar->bolehDihapus())
@@ -41,29 +41,29 @@
     </div>
 </div>
 
-<div class="row g-4">
-    <div class="col-lg-7">
-        <div class="card h-100">
-            <div class="card-body p-4">
+<div class="row g-3 g-lg-4">
+    <div class="col-12 col-lg-7">
+        <div class="card card-elevated h-100">
+            <div class="card-body app-card-body">
                 <div class="label-mono mb-3">Informasi Kamar</div>
 
-                <dl class="row mb-0" style="font-size:.9375rem">
-                    <dt class="col-sm-4 text-secondary fw-normal mb-2">Nomor Kamar</dt>
-                    <dd class="col-sm-8 fw-semibold mb-2">{{ $kamar->no_kamar }}</dd>
+                <dl class="row app-dl app-detail-text mb-0">
+                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Nomor Kamar</dt>
+                    <dd class="col-12 col-sm-8 fw-semibold mb-3 mb-sm-2">{{ $kamar->no_kamar }}</dd>
 
-                    <dt class="col-sm-4 text-secondary fw-normal mb-2">Tipe Kamar</dt>
-                    <dd class="col-sm-8 mb-2">{{ $kamar->tipe }}</dd>
+                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Tipe Kamar</dt>
+                    <dd class="col-12 col-sm-8 mb-3 mb-sm-2">{{ $kamar->tipe }}</dd>
 
-                    <dt class="col-sm-4 text-secondary fw-normal mb-2">Kapasitas</dt>
-                    <dd class="col-sm-8 mb-2">{{ $kamar->kapasitas }} orang</dd>
+                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Kapasitas</dt>
+                    <dd class="col-12 col-sm-8 mb-3 mb-sm-2">{{ $kamar->kapasitas }} orang</dd>
 
-                    <dt class="col-sm-4 text-secondary fw-normal mb-2">Status Kamar</dt>
-                    <dd class="col-sm-8 mb-2">
+                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Status Kamar</dt>
+                    <dd class="col-12 col-sm-8 mb-3 mb-sm-2">
                         <x-badge-status :status="$kamar->status_kamar" />
                     </dd>
 
-                    <dt class="col-sm-4 text-secondary fw-normal mb-0">Fasilitas</dt>
-                    <dd class="col-sm-8 mb-0">
+                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Fasilitas</dt>
+                    <dd class="col-12 col-sm-8 mb-0">
                         @if (filled($kamar->fasilitas))
                             {!! nl2br(e($kamar->fasilitas)) !!}
                         @else
@@ -75,26 +75,26 @@
         </div>
     </div>
 
-    <div class="col-lg-5">
-        <div class="card h-100">
-            <div class="card-body p-4">
+    <div class="col-12 col-lg-5">
+        <div class="card card-elevated h-100">
+            <div class="card-body app-card-body">
                 <div class="label-mono mb-3">Tarif Sewa</div>
 
                 <div class="d-flex flex-column gap-3">
                     @foreach (\App\Models\Kamar::periodeTarif() as $kolom => $label)
-                        <div class="d-flex align-items-center justify-content-between border-bottom pb-2">
-                            <span class="text-secondary" style="font-size:.875rem">Tarif {{ $label }}</span>
+                        <div class="d-flex align-items-center justify-content-between gap-3 border-bottom pb-2">
+                            <span class="text-secondary app-text-meta">Tarif {{ $label }}</span>
                             @if ($kamar->{$kolom} !== null)
                                 <span class="fw-semibold">{{ \App\Models\Kamar::formatRupiah($kamar->{$kolom}) }}</span>
                             @else
-                                <span class="text-secondary" style="font-size:.8125rem">Tidak ditawarkan</span>
+                                <span class="text-secondary app-text-caption">Tidak ditawarkan</span>
                             @endif
                         </div>
                     @endforeach
                 </div>
 
                 @if (! $kamar->bolehDihapus())
-                    <div class="alert alert-light border mt-4 mb-0 py-2 px-3" style="font-size:.8125rem">
+                    <div class="alert alert-light border mt-4 mb-0 py-2 px-3 app-text-meta">
                         Kamar berstatus <strong>{{ $kamar->status_kamar->label() }}</strong> tidak dapat dihapus.
                     </div>
                 @endif
@@ -112,10 +112,10 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="mb-2" style="font-size:.9375rem">
+                    <p class="mb-2 app-detail-text">
                         Anda akan menghapus kamar <strong>{{ $kamar->no_kamar }}</strong> ({{ $kamar->tipe }}, {{ $kamar->kapasitas }} orang).
                     </p>
-                    <p class="text-danger mb-0" style="font-size:.875rem">
+                    <p class="text-danger mb-0 app-text-meta">
                         Tindakan ini tidak dapat dibatalkan.
                     </p>
                 </div>
