@@ -23,7 +23,8 @@
     <div class="app-action-buttons">
         <a href="{{ route('pengelola.kamar.index') }}" class="btn btn-outline-nestora">Kembali</a>
         <a href="{{ route('pengelola.kamar.edit', $kamar) }}" class="btn btn-nestora">Edit</a>
-        @if ($kamar->bolehDihapus())
+        @php($alasanHapus = $kamar->alasanTidakDapatDihapus())
+        @if ($alasanHapus === null)
             <button type="button"
                     class="btn btn-outline-danger"
                     data-bs-toggle="modal"
@@ -34,7 +35,7 @@
             <button type="button"
                     class="btn btn-outline-danger"
                     disabled
-                    title="Kamar berstatus {{ $kamar->status_kamar->label() }} tidak dapat dihapus">
+                    title="{{ $alasanHapus }}">
                 Hapus
             </button>
         @endif
@@ -93,9 +94,9 @@
                     @endforeach
                 </div>
 
-                @if (! $kamar->bolehDihapus())
+                @if ($alasanHapus !== null)
                     <div class="alert alert-light border mt-4 mb-0 py-2 px-3 app-text-meta">
-                        Kamar berstatus <strong>{{ $kamar->status_kamar->label() }}</strong> tidak dapat dihapus.
+                        {{ $alasanHapus }}
                     </div>
                 @endif
             </div>
@@ -103,7 +104,7 @@
     </div>
 </div>
 
-@if ($kamar->bolehDihapus())
+@if ($alasanHapus === null)
     <div class="modal fade" id="hapusKamarDetailModal" tabindex="-1" aria-labelledby="hapusKamarDetailLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border-radius:.75rem">

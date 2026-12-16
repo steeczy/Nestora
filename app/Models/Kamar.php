@@ -87,11 +87,46 @@ class Kamar extends Model
     }
 
     /**
-     * Kamar hanya dapat dihapus pada NST-003 apabila berstatus Kosong.
+     * Alasan kamar tidak dapat dihapus, atau null jika boleh dihapus.
+     * Kamar hanya dapat dihapus apabila berstatus Kosong dan belum memiliki
+     * riwayat pemesanan (foreign key detail_pemesanan memakai restrictOnDelete).
+     */
+    public function alasanTidakDapatDihapus(): ?string
+    {
+        if ($this->status_kamar !== StatusKamar::Kosong) {
+            return "Kamar berstatus {$this->status_kamar?->label()} tidak dapat dihapus.";
+        }
+
+        if ($this->memilikiRiwayatPemesanan()) {
+            return 'Memiliki riwayat pemesanan dan tidak dapat dihapus.';
+        }
+
+        return null;
+    }
+
+    /**
+     * Kamar hanya dapat dihapus apabila lolos seluruh penjaga penghapusan.
      */
     public function bolehDihapus(): bool
     {
-        return $this->status_kamar === StatusKamar::Kosong;
+        return $this->alasanTidakDapatDihapus() === null;
+    }
+
+    /**
+     * Memeriksa keberadaan rincian pemesanan pada kamar ini.
+     * Memanfaatkan atribut hasil withExists('detailPemesanan') bila tersedia.
+     */
+    private function memilikiRiwayatPemesanan(): bool
+    {
+        if (! $this->exists) {
+            return false;
+        }
+
+        if (array_key_exists('detail_pemesanan_exists', $this->attributes)) {
+            return (bool) $this->attributes['detail_pemesanan_exists'];
+        }
+
+        return $this->detailPemesanan()->exists();
     }
 
     /**

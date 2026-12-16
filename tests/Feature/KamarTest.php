@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Enums\StatusKamar;
+use App\Models\DetailPemesanan;
 use App\Models\Kamar;
+use App\Models\Pemesanan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -27,7 +29,7 @@ class KamarTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $atribut
+     * @param  array<string, mixed>  $atribut
      */
     private function buatKamar(array $atribut = [], StatusKamar $status = StatusKamar::Kosong): Kamar
     {
@@ -45,6 +47,35 @@ class KamarTest extends TestCase
         $kamar->save();
 
         return $kamar;
+    }
+
+    /**
+     * Buat satu riwayat pemesanan + detail yang merujuk kamar.
+     */
+    private function buatRiwayatPemesanan(Kamar $kamar): DetailPemesanan
+    {
+        $pemesanan = new Pemesanan;
+        $pemesanan->nama_pemesan = 'Budi Santoso';
+        $pemesanan->email_pemesan = 'budi@example.test';
+        $pemesanan->no_hp_pemesan = '081234567890';
+        $pemesanan->tgl_pemesanan = '2026-01-01';
+        $pemesanan->status_pemesanan = 'disetujui';
+        $pemesanan->total_harga = 1500000;
+        $pemesanan->save();
+
+        $detail = new DetailPemesanan;
+        $detail->id_pemesanan = $pemesanan->id_pemesanan;
+        $detail->id_kamar = $kamar->id_kamar;
+        $detail->jenis_sewa = 'bulanan';
+        $detail->tgl_checkin = '2026-01-01';
+        $detail->tgl_checkout = '2026-02-01';
+        $detail->jumlah_periode = 1;
+        $detail->harga_satuan = 1500000;
+        $detail->subtotal = 1500000;
+        $detail->status_sewa = 'selesai';
+        $detail->save();
+
+        return $detail;
     }
 
     /**
@@ -358,6 +389,60 @@ class KamarTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('kamar', ['id_kamar' => $kamar->getKey()]);
+    }
+
+    public function test_t37_kamar_kosong_dengan_riwayat_pemesanan_ditolak_saat_dihapus(): void
+    {
+        $kamar = $this->buatKamar(['no_kamar' => '101'], StatusKamar::Kosong);
+        $detail = $this->buatRiwayatPemesanan($kamar);
+
+        $this->actingAs($this->pengelola())
+            ->delete(route('pengelola.kamar.destroy', $kamar))
+            ->assertRedirect(route('pengelola.kamar.index'))
+            ->assertSessionHas('error', 'Kamar 101 memiliki riwayat pemesanan dan tidak dapat dihapus.');
+
+        $this->assertDatabaseHas('kamar', ['id_kamar' => $kamar->id_kamar]);
+        $this->assertDatabaseHas('detail_pemesanan', ['id_detail' => $detail->id_detail, 'id_kamar' => $kamar->id_kamar]);
+        $this->assertDatabaseHas('pemesanan', ['id_pemesanan' => $detail->id_pemesanan]);
+    }
+
+    public function test_t38_daftar_dan_detail_menampilkan_alasan_kamar_dengan_riwayat_pemesanan(): void
+    {
+        $kamar = $this->buatKamar(['no_kamar' => '101'], StatusKamar::Kosong);
+        $this->buatRiwayatPemesanan($kamar);
+
+        $this->actingAs($this->pengelola())
+            ->get(route('pengelola.kamar.index'))
+            ->assertOk()
+            ->assertSee('Memiliki riwayat pemesanan dan tidak dapat dihapus.')
+            ->assertSee('disabled', false);
+
+        $this->actingAs($this->pengelola())
+            ->get(route('pengelola.kamar.show', $kamar))
+            ->assertOk()
+            ->assertSee('Memiliki riwayat pemesanan dan tidak dapat dihapus.')
+            ->assertSee('disabled', false);
+    }
+
+    public function test_t39_tamu_diarahkan_ke_login_dan_penghuni_ditolak_403_saat_menghapus_kamar(): void
+    {
+        $kamar = $this->buatKamar(['no_kamar' => '101'], StatusKamar::Kosong);
+
+        $this->delete(route('pengelola.kamar.destroy', $kamar))
+            ->assertRedirect(route('login'));
+
+        $this->actingAs($this->penghuni())
+            ->delete(route('pengelola.kamar.destroy', $kamar))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('kamar', ['id_kamar' => $kamar->id_kamar]);
+    }
+
+    public function test_t40_menghapus_kamar_tidak_ada_mengembalikan_404(): void
+    {
+        $this->actingAs($this->pengelola())
+            ->delete(route('pengelola.kamar.destroy', 999999))
+            ->assertNotFound();
     }
 
     // --- E. Tampilan & Detail ---

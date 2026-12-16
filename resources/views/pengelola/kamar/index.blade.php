@@ -90,7 +90,8 @@
                                        class="btn btn-sm btn-outline-nestora">
                                         Edit
                                     </a>
-                                    @if ($kamar->bolehDihapus())
+                                    @php($alasanHapus = $kamar->alasanTidakDapatDihapus())
+                                    @if ($alasanHapus === null)
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-danger"
                                                 data-bs-toggle="modal"
@@ -107,11 +108,14 @@
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-danger"
                                                 disabled
-                                                title="Kamar berstatus {{ $kamar->status_kamar->label() }} tidak dapat dihapus">
+                                                title="{{ $alasanHapus }}">
                                             Hapus
                                         </button>
                                     @endif
                                 </div>
+                                @if ($alasanHapus !== null)
+                                    <div class="app-text-caption text-secondary mt-1">{{ $alasanHapus }}</div>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
@@ -150,7 +154,8 @@
                        class="btn btn-outline-nestora">
                         Edit
                     </a>
-                    @if ($kamar->bolehDihapus())
+                    @php($alasanHapus = $kamar->alasanTidakDapatDihapus())
+                    @if ($alasanHapus === null)
                         <button type="button"
                                 class="btn btn-outline-danger"
                                 data-bs-toggle="modal"
@@ -167,11 +172,14 @@
                         <button type="button"
                                 class="btn btn-outline-danger"
                                 disabled
-                                title="Kamar berstatus {{ $kamar->status_kamar->label() }} tidak dapat dihapus">
+                                title="{{ $alasanHapus }}">
                             Hapus
                         </button>
                     @endif
                 </div>
+                @if ($alasanHapus !== null)
+                    <div class="app-text-caption text-secondary mt-2">{{ $alasanHapus }}</div>
+                @endif
             </article>
         @endforeach
     </div>
