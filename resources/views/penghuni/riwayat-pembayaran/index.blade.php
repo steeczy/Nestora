@@ -46,6 +46,7 @@
                     @foreach ($daftar as $transaksi)
                         @php($tagihan = $transaksi->tagihan)
                         @php($detail = $tagihan->detailPemesanan)
+                        @php($tglTampil = $transaksi->tgl_bayar?->format('d/m/Y') ?? ($transaksi->getRawOriginal('status_transaksi') === \App\Enums\StatusTransaksiPembayaran::Pending->value ? 'Menunggu Pembayaran' : '—'))
                         <tr>
                             <td>
                                 <div class="fw-semibold">{{ $detail->kamar->no_kamar }}</div>
@@ -53,7 +54,7 @@
                             </td>
                             <td class="app-text-meta">{{ $tagihan->periode_tagihan->format('d/m/Y') }}</td>
                             <td class="app-text-meta">{{ \App\Models\Kamar::formatRupiah($tagihan->nominal_tagihan) }}</td>
-                            <td class="app-text-meta">{{ $transaksi->tgl_bayar->format('d/m/Y') }}</td>
+                            <td class="app-text-meta">{{ $tglTampil }}</td>
                             <td class="app-text-meta riwayat-tx-amount">{{ \App\Models\Kamar::formatRupiah($transaksi->getRawOriginal('jumlah_bayar')) }}</td>
                             <td class="app-text-meta">{{ \App\Support\LabelPembayaran::metode($transaksi) }}</td>
                             <td class="app-text-meta">{{ \App\Support\LabelPembayaran::statusTransaksi($transaksi) }}</td>
@@ -74,6 +75,7 @@
             @php($tagihan = $transaksi->tagihan)
             @php($detail = $tagihan->detailPemesanan)
             @php($labelStatus = \App\Support\LabelPembayaran::statusTransaksi($transaksi))
+            @php($tglTampil = $transaksi->tgl_bayar?->format('d/m/Y') ?? ($transaksi->getRawOriginal('status_transaksi') === \App\Enums\StatusTransaksiPembayaran::Pending->value ? 'Menunggu Pembayaran' : '—'))
             <article class="riwayat-penghuni-card">
                 <div class="riwayat-penghuni-card-head">
                     <div>
@@ -92,7 +94,7 @@
                 <dl class="riwayat-tx-card-grid">
                     <div>
                         <dt>Tanggal Bayar</dt>
-                        <dd>{{ $transaksi->tgl_bayar->format('d/m/Y') }}</dd>
+                        <dd>{{ $tglTampil }}</dd>
                     </div>
                     <div>
                         <dt>Nominal Tagihan</dt>

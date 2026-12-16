@@ -117,8 +117,9 @@
                                 <tbody>
                                     @foreach ($item->pembayaran as $transaksi)
                                         @php($labelStatus = \App\Support\LabelPembayaran::statusTransaksi($transaksi))
+                                        @php($tglTampil = $transaksi->tgl_bayar?->format('d/m/Y') ?? ($transaksi->getRawOriginal('status_transaksi') === \App\Enums\StatusTransaksiPembayaran::Pending->value ? 'Menunggu Pembayaran' : '—'))
                                         <tr>
-                                            <td class="px-3 app-text-meta">{{ $transaksi->tgl_bayar->format('d/m/Y') }}</td>
+                                            <td class="px-3 app-text-meta">{{ $tglTampil }}</td>
                                             <td class="px-3 app-text-meta riwayat-tx-amount">{{ \App\Models\Kamar::formatRupiah($transaksi->getRawOriginal('jumlah_bayar')) }}</td>
                                             <td class="px-3 app-text-meta">{{ \App\Support\LabelPembayaran::metode($transaksi) }}</td>
                                             <td class="px-3 app-text-meta">{{ $labelStatus }}</td>
@@ -131,11 +132,12 @@
                         <div class="riwayat-tx-list d-lg-none">
                             @foreach ($item->pembayaran as $transaksi)
                                 @php($labelStatus = \App\Support\LabelPembayaran::statusTransaksi($transaksi))
+                                @php($tglTampil = $transaksi->tgl_bayar?->format('d/m/Y') ?? ($transaksi->getRawOriginal('status_transaksi') === \App\Enums\StatusTransaksiPembayaran::Pending->value ? 'Menunggu Pembayaran' : '—'))
                                 <div class="riwayat-tx-card">
                                     <div class="riwayat-tx-card-top">
                                         <div>
                                             <div class="riwayat-tx-card-date">Tanggal Pembayaran</div>
-                                            <div class="riwayat-tx-card-month">{{ $transaksi->tgl_bayar->format('d/m/Y') }}</div>
+                                            <div class="riwayat-tx-card-month">{{ $tglTampil }}</div>
                                         </div>
                                         <div class="text-end">
                                             <div class="riwayat-tx-card-date">Jumlah Pembayaran</div>

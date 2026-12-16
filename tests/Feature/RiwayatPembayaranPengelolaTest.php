@@ -308,4 +308,91 @@ class RiwayatPembayaranPengelolaTest extends TestCase
 
         $this->assertSame(1, $halamanDua->viewData('daftar')->count());
     }
+
+    public function test_transaksi_pending_tanpa_tanggal_bayar_tampil_aman_di_desktop_dan_mobile(): void
+    {
+        $penghuni = $this->penghuni('Dedi');
+        $tagihan = $this->buatTagihan($penghuni, nominal: '900000.00', noKamar: 'P01');
+
+        Pembayaran::query()->create([
+            'id_tagihan' => $tagihan->getKey(),
+            'tgl_bayar' => null,
+            'jumlah_bayar' => '900000.00',
+            'metode' => MetodePembayaran::Online,
+            'bukti_bayar' => null,
+            'status_transaksi' => StatusTransaksiPembayaran::Pending,
+            'order_id' => 'ORD-PENDING-NULL-PGL-01',
+        ]);
+
+        $response = $this->actingAs($this->pengelola())
+            ->get(route('pengelola.riwayat-pembayaran.index'))
+            ->assertOk();
+
+        $content = $response->getContent();
+        $this->assertStringContainsString('<td class="px-3 app-text-meta">Menunggu Pembayaran</td>', $content);
+        $this->assertStringContainsString('<div class="riwayat-tx-card-month">Menunggu Pembayaran</div>', $content);
+        $this->assertSame(4, substr_count($content, 'Menunggu Pembayaran'));
+        $this->assertStringContainsString('900.000', $content);
+        $this->assertStringContainsString('Online', $content);
+
+        $item = $response->viewData('daftar')->items()[0];
+        $this->assertSame('0.00', $item->totalDibayar());
+        $this->assertSame('900000.00', $item->sisaTagihan());
+        $this->assertNull($item->pembayaran->first()->tgl_bayar);
+    }
+
+    public function test_transaksi_status_lain_tanpa_tanggal_bayar_tampil_placeholder_di_desktop_dan_mobile(): void
+    {
+        $penghuni = $this->penghuni('Eka');
+        $tagihan = $this->buatTagihan($penghuni, nominal: '900000.00', noKamar: 'P02');
+        $statuses = [
+            'gagal' => 'Gagal',
+            'kedaluwarsa' => 'Kedaluwarsa',
+            'dibatalkan' => 'Dibatalkan',
+            'perlu_ditinjau' => 'Perlu Ditinjau',
+        ];
+
+        foreach ($statuses as $status => $label) {
+            DB::table('pembayaran')->insert([
+                'id_tagihan' => $tagihan->getKey(),
+                'tgl_bayar' => null,
+                'jumlah_bayar' => '100000.00',
+                'metode' => 'online',
+                'bukti_bayar' => null,
+                'status_transaksi' => $status,
+                'order_id' => 'ORD-NULL-PGL-'.$status,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $content = $this->actingAs($this->pengelola())
+            ->get(route('pengelola.riwayat-pembayaran.index'))
+            ->assertOk()
+            ->getContent();
+
+        foreach ($statuses as $label) {
+            $this->assertStringContainsString($label, $content);
+        }
+
+        $this->assertSame(4, substr_count($content, '<td class="px-3 app-text-meta">—</td>'));
+        $this->assertSame(4, substr_count($content, '<div class="riwayat-tx-card-month">—</div>'));
+    }
+
+    public function test_pembayaran_berhasil_dengan_tanggal_tetap_menampilkan_format_tanggal(): void
+    {
+        $penghuni = $this->penghuni('Gina');
+        $tagihan = $this->buatTagihan($penghuni, nominal: '1000000.00', noKamar: 'P03');
+        $this->tambahPembayaranBerhasil($tagihan, '400000.00', '2026-12-10');
+
+        $content = $this->actingAs($this->pengelola())
+            ->get(route('pengelola.riwayat-pembayaran.index'))
+            ->assertOk()
+            ->assertSee('Tunai')
+            ->assertSee('Berhasil')
+            ->getContent();
+
+        $this->assertStringContainsString('<td class="px-3 app-text-meta">10/12/2026</td>', $content);
+        $this->assertStringContainsString('<div class="riwayat-tx-card-month">10/12/2026</div>', $content);
+    }
 }
