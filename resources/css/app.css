@@ -2546,9 +2546,168 @@ body {
     }
 }
 
+/* Grafik pendapatan dashboard (NST-017) */
+.nestora-app .dash-chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.nestora-app .dash-chart-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .5rem;
+}
+
+.nestora-app .dash-chart-year-input {
+    width: 6.5rem;
+}
+
+.nestora-app .dash-chart-total-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding-bottom: .875rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--nestora-app-border);
+}
+
+.nestora-app .dash-chart-total {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    color: var(--nestora-app-primary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .dash-chart-empty {
+    padding: 1.25rem 1rem;
+    border: 1px dashed var(--nestora-app-border);
+    border-radius: .75rem;
+    background: #faf7f0;
+    color: var(--nestora-app-text-secondary);
+    font-size: .875rem;
+    text-align: center;
+}
+
+.nestora-app .dash-chart-plot {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: .375rem;
+    align-items: end;
+    padding: .25rem 0 .125rem;
+}
+
+.nestora-app .dash-chart-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .25rem;
+    min-width: 0;
+}
+
+.nestora-app .dash-chart-flag {
+    min-height: .75rem;
+    font-size: .625rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--nestora-app-primary);
+    white-space: nowrap;
+}
+
+.nestora-app .dash-chart-track {
+    width: 100%;
+    max-width: 2.25rem;
+    height: 180px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.nestora-app .dash-chart-fill {
+    width: 100%;
+    height: var(--bar-height, 0%);
+    min-height: 2px;
+    border-radius: .375rem .375rem .125rem .125rem;
+    background: linear-gradient(180deg, #6f8a73 0%, var(--nestora-app-primary) 100%);
+    transition: height 240ms ease;
+}
+
+.nestora-app .dash-chart-fill--zero {
+    background: var(--nestora-app-secondary-soft);
+}
+
+.nestora-app .dash-chart-bar--highest .dash-chart-fill {
+    background: var(--nestora-app-primary);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--nestora-app-primary);
+}
+
+.nestora-app .dash-chart-label {
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--nestora-app-text-secondary);
+}
+
+.nestora-app .dash-chart-details summary {
+    cursor: pointer;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--nestora-app-primary);
+}
+
+.nestora-app .dash-chart-details summary:hover,
+.nestora-app .dash-chart-details summary:focus-visible {
+    color: var(--nestora-app-primary-hover, #344B38);
+}
+
+@media (max-width: 575.98px) {
+    .nestora-app .dash-chart-filter {
+        width: 100%;
+    }
+
+    .nestora-app .dash-chart-filter > div {
+        flex: 1 1 auto;
+    }
+
+    .nestora-app .dash-chart-year-input {
+        width: 100%;
+    }
+
+    .nestora-app .dash-chart-total {
+        font-size: 1.5rem;
+    }
+
+    .nestora-app .dash-chart-plot {
+        gap: .1875rem;
+    }
+
+    .nestora-app .dash-chart-track {
+        height: 140px;
+    }
+
+    .nestora-app .dash-chart-label {
+        font-size: .625rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .nestora-app .dash-stat,
     .nestora-app .dash-quick {
+        transition: none;
+    }
+
+    .nestora-app .dash-chart-fill {
         transition: none;
     }
 

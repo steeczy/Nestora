@@ -152,6 +152,87 @@ class LaporanKeuanganService
     }
 
     /**
+     * Pendapatan diterima per bulan untuk satu tahun kalender (NST-017, FR-17).
+     * Hanya transaksi pembayaran berhasil, dikelompokkan berdasarkan tgl_bayar.
+     *
+     * @return array{
+     *     tahun: int,
+     *     total: string,
+     *     adaData: bool,
+     *     bulan: list<array{bulan: int, nama: string, singkat: string, total: string, adaNilai: bool, tinggi: string, tertinggi: bool}>,
+     * }
+     */
+    public function pendapatanBulanan(int $tahun): array
+    {
+        $awal = CarbonImmutable::createFromFormat('!Y-m-d', sprintf('%04d-01-01', $tahun), PemesananService::ZONA_WAKTU)->startOfDay();
+        $akhirEksklusif = $awal->addYear()->toDateString();
+        $namaBulan = [
+            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
+        $singkatBulan = [
+            1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+            'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+        ];
+
+        $totalPerBulan = array_fill(1, 12, '0.00');
+
+        $pembayaran = Pembayaran::query()
+            ->where('status_transaksi', StatusTransaksiPembayaran::Berhasil->value)
+            ->where('tgl_bayar', '>=', $awal->toDateString())
+            ->where('tgl_bayar', '<', $akhirEksklusif)
+            ->select(['tgl_bayar', 'jumlah_bayar'])
+            ->orderBy('tgl_bayar')
+            ->cursor();
+
+        foreach ($pembayaran as $baris) {
+            $tanggal = $baris->tgl_bayar instanceof \DateTimeInterface
+                ? $baris->tgl_bayar->format('Y-m-d')
+                : (string) $baris->tgl_bayar;
+            $bulan = (int) CarbonImmutable::parse($tanggal, PemesananService::ZONA_WAKTU)->format('n');
+            $totalPerBulan[$bulan] = bcadd($totalPerBulan[$bulan], $this->jumlahNominal($baris->jumlah_bayar), 2);
+        }
+
+        $total = '0.00';
+        $maks = '0.00';
+        foreach ($totalPerBulan as $nilai) {
+            $total = bcadd($total, $nilai, 2);
+            if (bccomp($nilai, $maks, 2) > 0) {
+                $maks = $nilai;
+            }
+        }
+
+        $adaData = bccomp($total, '0.00', 2) > 0;
+        $bulan = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $nilai = $totalPerBulan[$i];
+            $adaNilai = bccomp($nilai, '0.00', 2) > 0;
+            $tinggi = '0.00';
+            if ($adaData && $adaNilai) {
+                $rasio = bcdiv($nilai, $maks, 8);
+                $tinggi = bcmul($rasio, '100', 2);
+            }
+
+            $bulan[] = [
+                'bulan' => $i,
+                'nama' => $namaBulan[$i],
+                'singkat' => $singkatBulan[$i],
+                'total' => $nilai,
+                'adaNilai' => $adaNilai,
+                'tinggi' => $tinggi,
+                'tertinggi' => $adaData && bccomp($nilai, $maks, 2) === 0,
+            ];
+        }
+
+        return [
+            'tahun' => $tahun,
+            'total' => $total,
+            'adaData' => $adaData,
+            'bulan' => $bulan,
+        ];
+    }
+
+    /**
      * Validasi parameter periode YYYY-MM; mengembalikan pesan error bila tidak valid.
      */
     public function validasiPeriode(mixed $periode): ?string
