@@ -30,6 +30,8 @@ class AktivasiAkunService
 
     public const PANJANG_TOKEN = 64;
 
+    public function __construct(private readonly NotifikasiService $notifikasiService) {}
+
     /**
      * Buat akun penghuni untuk satu pemesanan, lalu terbitkan token aktivasi.
      *
@@ -98,6 +100,9 @@ class AktivasiAkunService
 
             $terkunci->id_user = $user->getKey();
             $terkunci->save();
+
+            // Beri tahu penghuni bahwa reservasi yang sudah disetujui kini tertaut ke akunnya.
+            $this->notifikasiService->kirimHasilReservasi($terkunci);
 
             return [
                 'user' => $user,

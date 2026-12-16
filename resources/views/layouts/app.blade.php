@@ -45,6 +45,18 @@
                         <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.tagihan.*') ? 'active' : '' }}"
                            href="{{ route('pengelola.tagihan.index') }}">Tagihan</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 d-flex align-items-center justify-content-between {{ request()->routeIs('pengelola.notifikasi.*') ? 'active' : '' }}"
+                           href="{{ route('pengelola.notifikasi.index') }}">
+                            <span>Notifikasi</span>
+                            @if (($jumlahNotifikasiBelumDibaca ?? 0) > 0)
+                                <span class="badge rounded-pill {{ request()->routeIs('pengelola.notifikasi.*') ? 'text-bg-light text-dark' : 'badge-soft-sage' }}"
+                                      aria-label="{{ $jumlahNotifikasiBelumDibaca }} notifikasi belum dibaca">
+                                    {{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}
+                                </span>
+                            @endif
+                        </a>
+                    </li>
                 @endif
 
                 @if (auth()->user()->isPenghuni())
@@ -67,6 +79,18 @@
                     <li class="nav-item">
                         <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.riwayat-pembayaran.*') ? 'active' : '' }}"
                            href="{{ route('penghuni.riwayat-pembayaran.index') }}">Riwayat Pembayaran</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 d-flex align-items-center justify-content-between {{ request()->routeIs('penghuni.notifikasi.*') ? 'active' : '' }}"
+                           href="{{ route('penghuni.notifikasi.index') }}">
+                            <span>Notifikasi</span>
+                            @if (($jumlahNotifikasiBelumDibaca ?? 0) > 0)
+                                <span class="badge rounded-pill {{ request()->routeIs('penghuni.notifikasi.*') ? 'text-bg-light text-dark' : 'badge-soft-sage' }}"
+                                      aria-label="{{ $jumlahNotifikasiBelumDibaca }} notifikasi belum dibaca">
+                                    {{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}
+                                </span>
+                            @endif
+                        </a>
                     </li>
                 @endif
             </ul>
@@ -123,6 +147,18 @@
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.riwayat-pembayaran.*') ? 'active' : '' }}"
                                href="{{ route('pengelola.riwayat-pembayaran.index') }}">Riwayat Pembayaran</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 d-flex align-items-center justify-content-between {{ request()->routeIs('pengelola.notifikasi.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.notifikasi.index') }}">
+                                <span>Notifikasi</span>
+                                @if (($jumlahNotifikasiBelumDibaca ?? 0) > 0)
+                                    <span class="badge rounded-pill {{ request()->routeIs('pengelola.notifikasi.*') ? 'text-bg-light text-dark' : 'badge-soft-sage' }}"
+                                          aria-label="{{ $jumlahNotifikasiBelumDibaca }} notifikasi belum dibaca">
+                                        {{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
                     @elseif (auth()->user()->isPenghuni())
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.dashboard') ? 'active' : '' }}"
@@ -143,6 +179,18 @@
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.riwayat-pembayaran.*') ? 'active' : '' }}"
                                href="{{ route('penghuni.riwayat-pembayaran.index') }}">Riwayat Pembayaran</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 d-flex align-items-center justify-content-between {{ request()->routeIs('penghuni.notifikasi.*') ? 'active' : '' }}"
+                               href="{{ route('penghuni.notifikasi.index') }}">
+                                <span>Notifikasi</span>
+                                @if (($jumlahNotifikasiBelumDibaca ?? 0) > 0)
+                                    <span class="badge rounded-pill {{ request()->routeIs('penghuni.notifikasi.*') ? 'text-bg-light text-dark' : 'badge-soft-sage' }}"
+                                          aria-label="{{ $jumlahNotifikasiBelumDibaca }} notifikasi belum dibaca">
+                                        {{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}
+                                    </span>
+                                @endif
+                            </a>
                         </li>
                     @endif
                 </ul>

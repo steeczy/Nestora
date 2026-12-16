@@ -140,9 +140,12 @@
             <span class="dash-section-icon" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>
             </span>
-            <div>
-                <h2 class="label-mono mb-0">Notifikasi Terbaru</h2>
-                <p class="app-text-caption mb-0">Kabar terbaru hasil pengajuan check-in dan check-out Anda.</p>
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 flex-grow-1">
+                <div>
+                    <h2 class="label-mono mb-0">Notifikasi Terbaru</h2>
+                    <p class="app-text-caption mb-0">Kabar terbaru aktivitas akun Anda.</p>
+                </div>
+                <a href="{{ route('penghuni.notifikasi.index') }}" class="btn btn-sm btn-outline-nestora">Lihat Semua</a>
             </div>
         </div>
 
@@ -153,7 +156,13 @@
         @else
             <ul class="app-notif-list dash-notif-list">
                 @foreach ($notifikasi as $item)
-                    <li class="app-notif-item dash-notif-item">
+                    <li class="app-notif-item dash-notif-item {{ $item->sudah_dibaca ? '' : 'is-unread' }}">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <span class="label-mono">{{ $item->labelJenis() }}</span>
+                            @unless ($item->sudah_dibaca)
+                                <span class="badge rounded-pill badge-soft-sage">Belum dibaca</span>
+                            @endunless
+                        </div>
                         <div>{{ $item->pesan }}</div>
                         <div class="app-text-caption">
                             {{ $item->tgl_kirim->format('d/m/Y H:i') }}

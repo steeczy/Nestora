@@ -11,6 +11,7 @@ use App\Models\Kamar;
 use App\Models\Pemesanan;
 use App\Models\User;
 use App\Services\AktivasiAkunService;
+use App\Services\NotifikasiService;
 use App\Services\PemesananService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +35,7 @@ class PemesananPengelolaController extends Controller
     public function __construct(
         private readonly PemesananService $pemesananService,
         private readonly AktivasiAkunService $aktivasiAkunService,
+        private readonly NotifikasiService $notifikasiService,
     ) {}
 
     /**
@@ -211,6 +213,8 @@ class PemesananPengelolaController extends Controller
                     $kamar->status_kamar = StatusKamar::Dipesan;
                     $kamar->save();
                 }
+
+                $this->notifikasiService->kirimHasilReservasi($terkunci);
             });
         } catch (DomainException $e) {
             return redirect()
@@ -243,6 +247,8 @@ class PemesananPengelolaController extends Controller
                 $terkunci->status_pemesanan = StatusPemesanan::Ditolak;
                 $terkunci->alasan_penolakan = $request->validated('alasan_penolakan');
                 $terkunci->save();
+
+                $this->notifikasiService->kirimHasilReservasi($terkunci);
             });
         } catch (DomainException $e) {
             return redirect()

@@ -2089,6 +2089,28 @@ body {
     overflow-wrap: anywhere;
 }
 
+.nestora-app .app-notif-item.is-unread {
+    border-left-color: var(--nestora-app-primary, #536B56);
+}
+
+.nestora-app .notif-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+    margin-bottom: .375rem;
+}
+
+.nestora-app .notif-dot {
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: var(--nestora-app-primary, #536B56);
+    display: inline-block;
+    flex: 0 0 auto;
+}
+
 .nestora-app .app-tarif-list {
     display: flex;
     flex-direction: column;

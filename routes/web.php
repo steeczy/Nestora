@@ -8,6 +8,7 @@ use App\Http\Controllers\CheckoutPengelolaController;
 use App\Http\Controllers\CheckoutPenghuniController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KamarController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\PemesananPengelolaController;
@@ -85,6 +86,11 @@ Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni
 
     // Riwayat pembayaran milik sendiri (NST-014, FR-14).
     Route::get('/riwayat-pembayaran', [RiwayatPembayaranPenghuniController::class, 'index'])->name('riwayat-pembayaran.index');
+
+    // Notifikasi dalam sistem (NST-016 Fase 1, FR-16).
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
 });
 
 /*
@@ -142,4 +148,9 @@ Route::middleware(['auth', 'role:pengelola'])->prefix('pengelola')->name('pengel
 
     // Riwayat tagihan dan pembayaran seluruh penghuni (NST-014, FR-14).
     Route::get('/riwayat-pembayaran', [RiwayatPembayaranPengelolaController::class, 'index'])->name('riwayat-pembayaran.index');
+
+    // Notifikasi dalam sistem (NST-016 Fase 1, FR-16).
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
 });

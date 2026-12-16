@@ -8,6 +8,7 @@ use App\Enums\StatusPemesanan;
 use App\Http\Requests\StorePemesananRequest;
 use App\Models\Kamar;
 use App\Models\Pemesanan;
+use App\Services\NotifikasiService;
 use App\Services\PemesananService;
 use Carbon\CarbonImmutable;
 use DomainException;
@@ -34,7 +35,10 @@ class PemesananController extends Controller
      */
     public const SESI_TERAKHIR = 'pemesanan_terakhir';
 
-    public function __construct(private readonly PemesananService $pemesananService) {}
+    public function __construct(
+        private readonly PemesananService $pemesananService,
+        private readonly NotifikasiService $notifikasiService,
+    ) {}
 
     /**
      * Tampilkan formulir pemesanan. Kamar dari URL menjadi baris pertama.
@@ -69,7 +73,12 @@ class PemesananController extends Controller
         // tarif, atau jadwal bentrok), bukan kesalahan server. Diubah menjadi
         // ValidationException agar muncul sebagai pesan validasi, bukan error 500.
         try {
-            $pemesanan = DB::transaction(fn (): Pemesanan => $this->simpanPemesanan($data));
+            $pemesanan = DB::transaction(function () use ($data): Pemesanan {
+                $baru = $this->simpanPemesanan($data);
+                $this->notifikasiService->kirimPengajuanReservasi($baru);
+
+                return $baru;
+            });
         } catch (DomainException $e) {
             throw ValidationException::withMessages(['pemesanan' => $e->getMessage()]);
         }

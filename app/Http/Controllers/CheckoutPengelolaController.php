@@ -101,6 +101,7 @@ class CheckoutPengelolaController extends Controller
             ->where('id_user', $request->user()->getKey())
             ->where('jenis', 'pengajuan_checkout')
             ->orderByDesc('tgl_kirim')
+            ->orderByDesc('id_notifikasi')
             ->limit(10)
             ->get();
     }

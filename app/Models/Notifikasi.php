@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Notifikasi dalam sistem untuk satu pengguna (NST-006, SRS §4.5.1).
  *
  * Disimpan sebagai catatan in-app; pengiriman WhatsApp belum diimplementasikan
- * pada tahap ini (NST-016). id_tagihan belum berelasi karena tabel tagihan
- * baru ada pada NST-008.
+ * pada tahap ini (NST-016). id_tagihan terhubung ke tabel tagihan melalui relasi
+ * tagihan() (nullable, nullOnDelete saat tagihan dihapus).
  */
 class Notifikasi extends Model
 {
@@ -45,5 +45,33 @@ class Notifikasi extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_user', 'id');
+    }
+
+    public function tagihan(): BelongsTo
+    {
+        return $this->belongsTo(Tagihan::class, 'id_tagihan', 'id_tagihan');
+    }
+
+    public function labelJenis(): string
+    {
+        return match ($this->jenis) {
+            'pengajuan_reservasi' => 'Pengajuan Reservasi',
+            'hasil_reservasi_disetujui' => 'Reservasi Disetujui',
+            'hasil_reservasi_ditolak' => 'Reservasi Ditolak',
+            'pengajuan_checkin' => 'Pengajuan Check-in',
+            'hasil_checkin_disetujui' => 'Check-in Disetujui',
+            'hasil_checkin_ditolak' => 'Check-in Ditolak',
+            'pengajuan_checkout' => 'Pengajuan Check-out',
+            'hasil_checkout_disetujui' => 'Check-out Disetujui',
+            'hasil_checkout_ditolak' => 'Check-out Ditolak',
+            'tagihan_dibuat' => 'Tagihan Baru',
+            'pembayaran_diterima' => 'Pembayaran Diterima',
+            default => 'Notifikasi',
+        };
+    }
+
+    public function badgeKanal(): string
+    {
+        return $this->kanal === 'dalam_sistem' ? 'badge-soft-sage' : 'badge-soft-beige';
     }
 }

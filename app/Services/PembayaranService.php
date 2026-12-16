@@ -23,6 +23,7 @@ class PembayaranService
 {
     public function __construct(
         private readonly StatusTagihanService $statusTagihanService,
+        private readonly NotifikasiService $notifikasiService,
     ) {}
 
     /**
@@ -72,6 +73,12 @@ class PembayaranService
             // tetap berstatus Terlambat di database setelah pembayaran parsial.
             $terkunci->status_tagihan = $this->statusTagihanService->tentukanStatus($terkunci, $totalBaru);
             $terkunci->save();
+
+            $this->notifikasiService->kirimPembayaranTunaiDiterima(
+                $terkunci,
+                $jumlahNominal,
+                $lunas ? '0.00' : $sisaBaru,
+            );
 
             return [
                 'pembayaran' => $pembayaran,

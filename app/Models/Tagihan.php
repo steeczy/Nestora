@@ -52,6 +52,15 @@ class Tagihan extends Model
         );
     }
 
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(
+            Notifikasi::class,
+            'id_tagihan',
+            'id_tagihan'
+        );
+    }
+
     /**
      * Total pembayaran berhasil. Memakai atribut hasil withSum() bila sudah
      * dimuat agar daftar tagihan tidak memicu query N+1.

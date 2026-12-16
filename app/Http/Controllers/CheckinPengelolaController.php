@@ -99,6 +99,7 @@ class CheckinPengelolaController extends Controller
             ->where('id_user', $request->user()->getKey())
             ->where('jenis', 'pengajuan_checkin')
             ->orderByDesc('tgl_kirim')
+            ->orderByDesc('id_notifikasi')
             ->limit(10)
             ->get();
     }

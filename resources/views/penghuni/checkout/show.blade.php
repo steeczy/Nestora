@@ -134,10 +134,13 @@
 @if ($notifikasi->isNotEmpty())
     <div class="card card-elevated mt-3 mt-lg-4">
         <div class="card-body app-card-body">
-            <div class="label-mono mb-3">Notifikasi Hasil Check-out</div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div class="label-mono">Notifikasi Hasil Check-out</div>
+                <a href="{{ route('penghuni.notifikasi.index') }}" class="btn btn-sm btn-outline-nestora">Semua Notifikasi</a>
+            </div>
             <ul class="app-notif-list">
                 @foreach ($notifikasi as $item)
-                    <li class="app-notif-item">
+                    <li class="app-notif-item {{ $item->sudah_dibaca ? '' : 'is-unread' }}">
                         <div>{{ $item->pesan }}</div>
                         <div class="app-text-caption">
                             {{ $item->tgl_kirim->format('d/m/Y H:i') }}

@@ -24,6 +24,8 @@ class TagihanService
 {
     public const HARI_JATUH_TEMPO = 7;
 
+    public function __construct(private readonly NotifikasiService $notifikasiService) {}
+
     /**
      * Buat tagihan untuk seluruh masa sewa Aktif yang berada pada periode berjalan.
      *
@@ -116,7 +118,7 @@ class TagihanService
 
                 $nominal = Nominal::parse($terkunci->harga_satuan, 'harga satuan');
 
-                Tagihan::query()->create([
+                $tagihan = Tagihan::query()->create([
                     'id_detail' => $terkunci->getKey(),
                     'tgl_tagihan' => $hariIni->toDateString(),
                     'periode_tagihan' => $periode->toDateString(),
@@ -124,6 +126,8 @@ class TagihanService
                     'jatuh_tempo' => $hariIni->addDays(self::HARI_JATUH_TEMPO)->toDateString(),
                     'status_tagihan' => StatusTagihan::BelumDibayar,
                 ]);
+
+                $this->notifikasiService->kirimTagihanDibuat($tagihan);
 
                 return 'dibuat';
             });

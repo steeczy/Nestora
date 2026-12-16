@@ -24,13 +24,8 @@ class PenghuniDashboardController extends Controller
             'statusAktif' => $penghuni->status === StatusUser::Aktif,
             'notifikasi' => Notifikasi::query()
                 ->where('id_user', $penghuni->getKey())
-                ->whereIn('jenis', [
-                    'hasil_checkin_disetujui',
-                    'hasil_checkin_ditolak',
-                    'hasil_checkout_disetujui',
-                    'hasil_checkout_ditolak',
-                ])
                 ->orderByDesc('tgl_kirim')
+                ->orderByDesc('id_notifikasi')
                 ->limit(5)
                 ->get(),
         ]);

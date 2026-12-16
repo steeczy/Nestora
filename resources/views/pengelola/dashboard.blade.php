@@ -269,6 +269,15 @@
                 <span class="dash-quick-desc">Telusuri histori tagihan dan transaksi.</span>
             </a>
         </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{{ route('pengelola.notifikasi.index') }}" class="card card-elevated dash-quick card-body">
+                <span class="dash-quick-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>
+                </span>
+                <span class="dash-quick-title">Notifikasi</span>
+                <span class="dash-quick-desc">Pantau pengajuan terbaru dan pembaruan sistem.</span>
+            </a>
+        </div>
     </div>
 </section>
 @endsection
