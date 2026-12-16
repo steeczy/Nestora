@@ -21,4 +21,12 @@ enum StatusUser: string
             self::Aktif => 'Aktif',
         };
     }
+
+    public function badgeClass(): string
+    {
+        return match ($this) {
+            self::MenungguAktivasi => 'badge-soft-beige',
+            self::Aktif => 'badge-soft-sage',
+        };
+    }
 }

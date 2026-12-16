@@ -11,6 +11,7 @@ use App\Http\Controllers\KamarController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\PemesananPengelolaController;
+use App\Http\Controllers\PenghuniController;
 use App\Http\Controllers\PenghuniDashboardController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RiwayatPembayaranPengelolaController;
@@ -94,6 +95,18 @@ Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni
 Route::middleware(['auth', 'role:pengelola'])->prefix('pengelola')->name('pengelola.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('kamar', KamarController::class);
+
+    // Pengelolaan data penghuni (NST-002, FR-02). Hanya akun role Penghuni yang dilayani.
+    Route::get('/penghuni', [PenghuniController::class, 'index'])->name('penghuni.index');
+    Route::get('/penghuni/create', [PenghuniController::class, 'create'])->name('penghuni.create');
+    Route::post('/penghuni', [PenghuniController::class, 'store'])->name('penghuni.store');
+    Route::get('/penghuni/{penghuni}', [PenghuniController::class, 'show'])->name('penghuni.show');
+    Route::get('/penghuni/{penghuni}/edit', [PenghuniController::class, 'edit'])->name('penghuni.edit');
+    Route::put('/penghuni/{penghuni}', [PenghuniController::class, 'update'])->name('penghuni.update');
+    Route::delete('/penghuni/{penghuni}', [PenghuniController::class, 'destroy'])->name('penghuni.destroy');
+    Route::post('/penghuni/{penghuni}/kirim-ulang-aktivasi', [PenghuniController::class, 'kirimUlangAktivasi'])
+        ->middleware('throttle:5,1')
+        ->name('penghuni.kirim-ulang-aktivasi');
 
     // Pengajuan pemesanan (NST-005, FR-04e–g). Keputusan wajib POST, tidak GET.
     Route::get('/pemesanan', [PemesananPengelolaController::class, 'index'])->name('pemesanan.index');

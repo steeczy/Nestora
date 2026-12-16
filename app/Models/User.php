@@ -60,4 +60,51 @@ class User extends Authenticatable
     {
         return $this->hasMany(Notifikasi::class, 'id_user', 'id');
     }
+
+    /**
+     * Alasan penghuni tidak dapat dihapus, atau null jika boleh dihapus.
+     * Akun penghuni yang memiliki pemesanan (status apa pun) dilindungi karena
+     * foreign key pemesanan.id_user memakai nullOnDelete.
+     */
+    public function alasanTidakDapatDihapus(): ?string
+    {
+        if ($this->role !== Role::Penghuni) {
+            return 'Hanya akun penghuni yang dapat dikelola melalui halaman ini.';
+        }
+
+        if ($this->memilikiPemesanan()) {
+            return 'Memiliki riwayat pemesanan dan tidak dapat dihapus.';
+        }
+
+        return null;
+    }
+
+    /**
+     * Akun penghuni hanya dapat dihapus apabila lolos penjaga penghapusan.
+     */
+    public function bolehDihapus(): bool
+    {
+        return $this->alasanTidakDapatDihapus() === null;
+    }
+
+    /**
+     * Memanfaatkan atribut hasil withExists('pemesanan') atau relasi yang sudah
+     * dimuat agar daftar tidak memicu query N+1.
+     */
+    private function memilikiPemesanan(): bool
+    {
+        if (! $this->exists) {
+            return false;
+        }
+
+        if (array_key_exists('pemesanan_exists', $this->attributes)) {
+            return (bool) $this->attributes['pemesanan_exists'];
+        }
+
+        if ($this->relationLoaded('pemesanan')) {
+            return $this->pemesanan->isNotEmpty();
+        }
+
+        return $this->pemesanan()->exists();
+    }
 }

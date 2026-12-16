@@ -107,6 +107,51 @@ class AktivasiAkunService
     }
 
     /**
+     * Buat akun penghuni secara manual oleh Pengelola (NST-002), lalu terbitkan token aktivasi.
+     *
+     * Akun selalu ber-role Penghuni dan berstatus MenungguAktivasi dengan password acak
+     * yang tidak diketahui siapa pun; penghuni menetapkan password sendiri lewat email aktivasi.
+     *
+     * @return array{user: User, token: string}
+     */
+    public function buatAkunManual(string $name, string $email, ?string $noHp): array
+    {
+        try {
+            return DB::transaction(function () use ($name, $email, $noHp): array {
+                if (User::query()->where('email', $email)->exists()) {
+                    throw new DomainException(
+                        "Email {$email} sudah dipakai akun lain. Gunakan email berbeda."
+                    );
+                }
+
+                $user = new User([
+                    'name' => $name,
+                    'email' => $email,
+                    'no_hp' => $noHp,
+                ]);
+                $user->role = Role::Penghuni;
+                $user->status = StatusUser::MenungguAktivasi;
+                // Password acak yang tidak pernah diungkapkan; cast 'hashed' menyimpannya sebagai hash.
+                $user->password = Str::random(40);
+                $user->save();
+
+                return [
+                    'user' => $user,
+                    'token' => $this->terbitkanToken($user),
+                ];
+            });
+        } catch (UniqueConstraintViolationException $e) {
+            if (! User::query()->where('email', $email)->exists()) {
+                throw $e;
+            }
+
+            throw new DomainException(
+                "Email {$email} sudah dipakai akun lain. Gunakan email berbeda."
+            );
+        }
+    }
+
+    /**
      * Terbitkan token baru untuk akun yang belum aktif, menggantikan token lama.
      *
      * Penerbitan ulang tidak membuat akun kedua dan tidak mengubah status akun.

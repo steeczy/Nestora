@@ -26,6 +26,10 @@
                            href="{{ route('pengelola.kamar.index') }}">Data Kamar</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.penghuni.*') ? 'active' : '' }}"
+                           href="{{ route('pengelola.penghuni.index') }}">Data Penghuni</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.pemesanan.*') ? 'active' : '' }}"
                            href="{{ route('pengelola.pemesanan.index') }}">Pemesanan</a>
                     </li>
@@ -94,6 +98,10 @@
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.kamar.*') ? 'active' : '' }}"
                                href="{{ route('pengelola.kamar.index') }}">Data Kamar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.penghuni.*') ? 'active' : '' }}"
+                               href="{{ route('pengelola.penghuni.index') }}">Data Penghuni</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link px-3 py-2 {{ request()->routeIs('pengelola.pemesanan.*') ? 'active' : '' }}"
