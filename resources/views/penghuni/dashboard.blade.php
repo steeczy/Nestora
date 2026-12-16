@@ -7,43 +7,67 @@
 @endsection
 
 @section('content')
-<div class="app-page-head">
-    <div class="app-page-head-copy">
-        <h1 class="app-page-title">Selamat datang, {{ $penghuni->name }}.</h1>
-        <p class="app-text-body text-secondary mb-0">
-            Portal Penghuni Nestora. Kelola pengajuan check-in masa sewa Anda dari sini.
-        </p>
-    </div>
-</div>
-
-<div class="row g-3 g-lg-4">
-    <div class="col-12 col-lg-7">
-        <div class="card card-elevated h-100">
-            <div class="card-body app-card-body">
-                <div class="label-mono mb-3">Informasi Akun</div>
-
-                <dl class="row app-dl app-detail-text mb-0">
-                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Nama</dt>
-                    <dd class="col-12 col-sm-8 fw-semibold mb-3 mb-sm-2">{{ $penghuni->name }}</dd>
-
-                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Email</dt>
-                    <dd class="col-12 col-sm-8 mb-3 mb-sm-2">{{ $penghuni->email }}</dd>
-
-                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Nomor HP</dt>
-                    <dd class="col-12 col-sm-8 mb-3 mb-sm-2">{{ $penghuni->no_hp ?? '-' }}</dd>
-
-                    <dt class="col-12 col-sm-4 text-secondary fw-normal mb-1 mb-sm-2">Status Akun</dt>
-                    <dd class="col-12 col-sm-8 mb-0">{{ $penghuni->status->label() }}</dd>
-                </dl>
-            </div>
+<section class="dash-welcome card-elevated mb-4">
+    <div class="dash-welcome-inner">
+        <div class="dash-welcome-avatar" aria-hidden="true">{{ strtoupper(mb_substr($penghuni->name, 0, 1)) }}</div>
+        <div class="min-w-0">
+            <div class="label-mono mb-2">Portal Penghuni</div>
+            <h1 class="app-page-title mb-1">Selamat datang, {{ $penghuni->name }}</h1>
+            <p class="app-text-body mb-0 dash-welcome-copy">
+                Semua informasi terkait masa tinggal dan pengajuan Anda tersedia di sini.
+            </p>
         </div>
     </div>
+</section>
 
-    <div class="col-12 col-lg-5">
-        <div class="card card-elevated h-100">
-            <div class="card-body app-card-body">
-                <div class="label-mono mb-2">Pengajuan Check-in</div>
-                <p class="app-text-meta text-secondary mb-3">
+<section class="card card-elevated mb-4">
+    <div class="card-body app-card-body">
+        <div class="dash-section-head">
+            <span class="dash-section-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6"/></svg>
+            </span>
+            <h2 class="label-mono mb-0">Informasi Akun</h2>
+        </div>
+
+        <dl class="dash-account-grid mb-0">
+            <div class="dash-account-item">
+                <dt>Nama</dt>
+                <dd class="fw-semibold">{{ $penghuni->name }}</dd>
+            </div>
+            <div class="dash-account-item">
+                <dt>Email</dt>
+                <dd>{{ $penghuni->email }}</dd>
+            </div>
+            <div class="dash-account-item">
+                <dt>Nomor HP</dt>
+                <dd>{{ $penghuni->no_hp ?? '-' }}</dd>
+            </div>
+            <div class="dash-account-item">
+                <dt>Status Akun</dt>
+                <dd>
+                    <span class="badge rounded-pill fw-medium {{ $statusAktif ? 'badge-soft-sage' : 'badge-soft-beige' }}">
+                        {{ $penghuni->status->label() }}
+                    </span>
+                </dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<div class="row g-3 g-lg-4 mb-4">
+    <div class="col-12 col-md-6">
+        <div class="card card-elevated dash-process dash-process-checkin h-100">
+            <div class="card-body app-card-body d-flex flex-column">
+                <div class="dash-process-head">
+                    <span class="dash-process-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H4"/></svg>
+                    </span>
+                    <div>
+                        <div class="label-mono mb-1">Check-in</div>
+                        <h2 class="dash-process-title">Pengajuan Check-in</h2>
+                    </div>
+                </div>
+                <p class="app-text-meta text-secondary mb-3 flex-grow-1">
                     @if ($statusAktif)
                         Lihat masa sewa Anda dan ajukan check-in pada jadwal yang berlaku.
                     @else
@@ -51,11 +75,23 @@
                     @endif
                 </p>
                 <a href="{{ route('penghuni.checkin.index') }}" class="btn btn-nestora app-mobile-btn w-100">Buka Pengajuan Check-in</a>
+            </div>
+        </div>
+    </div>
 
-                <hr class="my-3">
-
-                <div class="label-mono mb-2">Pengajuan Check-out</div>
-                <p class="app-text-meta text-secondary mb-3">
+    <div class="col-12 col-md-6">
+        <div class="card card-elevated dash-process dash-process-checkout h-100">
+            <div class="card-body app-card-body d-flex flex-column">
+                <div class="dash-process-head">
+                    <span class="dash-process-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M14 17l5-5-5-5M19 12H8"/></svg>
+                    </span>
+                    <div>
+                        <div class="label-mono mb-1">Check-out</div>
+                        <h2 class="dash-process-title">Pengajuan Check-out</h2>
+                    </div>
+                </div>
+                <p class="app-text-meta text-secondary mb-3 flex-grow-1">
                     @if ($statusAktif)
                         Ajukan check-out untuk masa sewa yang masih aktif.
                     @else
@@ -68,18 +104,56 @@
     </div>
 </div>
 
-<div class="card card-elevated mt-3 mt-lg-4">
+<section class="mb-4">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-semibold mb-1">Akses Cepat</h2>
+            <p class="app-text-meta text-secondary mb-0">Informasi tagihan dan pembayaran Anda.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <a href="{{ route('penghuni.tagihan.index') }}" class="card card-elevated dash-quick card-body">
+                <span class="dash-quick-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                </span>
+                <span class="dash-quick-title">Tagihan Saya</span>
+                <span class="dash-quick-desc">Lihat daftar tagihan sewa dan detail pembayarannya.</span>
+            </a>
+        </div>
+        <div class="col-12 col-md-6">
+            <a href="{{ route('penghuni.riwayat-pembayaran.index') }}" class="card card-elevated dash-quick card-body">
+                <span class="dash-quick-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                <span class="dash-quick-title">Riwayat Pembayaran</span>
+                <span class="dash-quick-desc">Telusuri transaksi pembayaran yang tercatat untuk akun Anda.</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="card card-elevated">
     <div class="card-body app-card-body">
-        <div class="label-mono mb-3">Notifikasi Terbaru</div>
+        <div class="dash-section-head">
+            <span class="dash-section-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>
+            </span>
+            <div>
+                <h2 class="label-mono mb-0">Notifikasi Terbaru</h2>
+                <p class="app-text-caption mb-0">Kabar terbaru hasil pengajuan check-in dan check-out Anda.</p>
+            </div>
+        </div>
 
         @if ($notifikasi->isEmpty())
             <p class="app-text-meta text-secondary mb-0">
-                Belum ada notifikasi hasil check-in.
+                Belum ada notifikasi terbaru.
             </p>
         @else
-            <ul class="app-notif-list">
+            <ul class="app-notif-list dash-notif-list">
                 @foreach ($notifikasi as $item)
-                    <li class="app-notif-item">
+                    <li class="app-notif-item dash-notif-item">
                         <div>{{ $item->pesan }}</div>
                         <div class="app-text-caption">
                             {{ $item->tgl_kirim->format('d/m/Y H:i') }}
@@ -89,5 +163,5 @@
             </ul>
         @endif
     </div>
-</div>
+</section>
 @endsection

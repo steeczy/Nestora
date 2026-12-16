@@ -2121,3 +2121,417 @@ body {
         min-width: 12rem;
     }
 }
+
+
+/* NESTORA DASHBOARD REDESIGN — Pengelola & Penghuni */
+.nestora-app .dash-stat {
+    position: relative;
+    overflow: hidden;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.nestora-app .dash-stat::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--nestora-app-primary);
+}
+
+.nestora-app .dash-stat:hover {
+    box-shadow: 0 12px 28px rgba(70, 59, 52, .08);
+}
+
+.nestora-app .dash-stat .card-body {
+    padding: 1.125rem 1.25rem 1.125rem 1.375rem;
+}
+
+.nestora-app .dash-stat-sage::before {
+    background: var(--nestora-app-primary);
+}
+
+.nestora-app .dash-stat-danger::before {
+    background: #c56e5e;
+}
+
+.nestora-app .dash-stat-beige::before {
+    background: #c9ad78;
+}
+
+.nestora-app .dash-stat-top {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .75rem;
+}
+
+.nestora-app .dash-stat-icon {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .625rem;
+    background: var(--nestora-app-secondary-soft);
+    color: var(--nestora-app-secondary-deep);
+}
+
+.nestora-app .dash-stat-danger .dash-stat-icon {
+    background: #f8e8e6;
+    color: #9a3f33;
+}
+
+.nestora-app .dash-stat-beige .dash-stat-icon {
+    background: var(--nestora-app-beige);
+    color: #6e5a33;
+}
+
+.nestora-app .dash-stat-value {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: 2.125rem;
+    line-height: 1.05;
+    color: var(--nestora-app-text-primary);
+    margin-bottom: .375rem;
+}
+
+.nestora-app .dash-stat .app-text-caption {
+    line-height: 1.5;
+}
+
+/* Monitoring panels */
+.nestora-app .dash-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    padding: 1.25rem 1.25rem 1rem;
+}
+
+.nestora-app .dash-panel-title-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.nestora-app .dash-panel-dot {
+    width: .625rem;
+    height: .625rem;
+    flex: 0 0 auto;
+    margin-top: .375rem;
+    border-radius: 50%;
+    background: var(--nestora-app-primary);
+}
+
+.nestora-app .dash-panel-danger .dash-panel-dot {
+    background: #c56e5e;
+}
+
+.nestora-app .dash-panel-beige .dash-panel-dot {
+    background: #c9ad78;
+}
+
+.nestora-app .dash-panel-count {
+    background: #f4efe5;
+    color: var(--nestora-app-text-secondary);
+    font-size: .75rem;
+    padding: .35rem .625rem;
+}
+
+.nestora-app .dash-panel-body {
+    padding-top: 0;
+}
+
+.nestora-app .dash-empty {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .875rem 1rem;
+    border: 1px dashed var(--nestora-app-border);
+    border-radius: .75rem;
+    background: #faf7f0;
+    color: var(--nestora-app-text-secondary);
+    font-size: .875rem;
+}
+
+.nestora-app .dash-empty-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--nestora-app-secondary-soft);
+    color: var(--nestora-app-secondary-deep);
+}
+
+.nestora-app .dash-table thead th {
+    background: #faf7f0;
+}
+
+.nestora-app .dash-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.nestora-app .dash-num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.nestora-app .dash-bill-card {
+    background: #fdfbf5;
+}
+
+.nestora-app .dash-bill-amount {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+}
+
+.nestora-app .dash-bill-amount-value {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--nestora-app-primary);
+}
+
+/* Quick action cards */
+.nestora-app .dash-quick {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .375rem;
+    height: 100%;
+    border: 1px solid var(--nestora-app-border);
+    border-radius: .875rem;
+    text-decoration: none;
+    color: var(--nestora-app-text-primary);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.nestora-app .dash-quick:hover,
+.nestora-app .dash-quick:focus-visible {
+    border-color: var(--nestora-app-primary);
+    color: var(--nestora-app-text-primary);
+    box-shadow: 0 10px 24px rgba(70, 59, 52, .08);
+    transform: translateY(-1px);
+}
+
+.nestora-app .dash-quick-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .625rem;
+    background: var(--nestora-app-secondary-soft);
+    color: var(--nestora-app-secondary-deep);
+    margin-bottom: .25rem;
+}
+
+.nestora-app .dash-quick-title {
+    font-size: .9375rem;
+    font-weight: 600;
+}
+
+.nestora-app .dash-quick-desc {
+    font-size: .8125rem;
+    color: var(--nestora-app-text-secondary);
+    line-height: 1.5;
+}
+
+/* Penghuni dashboard */
+.nestora-app .dash-welcome {
+    border-radius: 1rem;
+    border: 1px solid #d9e3d9;
+    background: linear-gradient(135deg, #f2f6f1 0%, #e4ebe4 100%);
+}
+
+.nestora-app .dash-welcome-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.nestora-app .dash-welcome-avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    background: var(--nestora-app-primary);
+    color: #fff;
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.nestora-app .dash-welcome .app-page-title {
+    font-size: 1.375rem;
+    color: var(--nestora-app-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.nestora-app .dash-welcome-copy {
+    color: var(--nestora-app-text-secondary);
+}
+
+.nestora-app .dash-section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: .625rem;
+    margin-bottom: .875rem;
+}
+
+.nestora-app .dash-section-icon {
+    width: 1.875rem;
+    height: 1.875rem;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .5rem;
+    background: var(--nestora-app-secondary-soft);
+    color: var(--nestora-app-secondary-deep);
+}
+
+.nestora-app .dash-account-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .875rem 1.5rem;
+    margin: 0;
+    padding-top: .875rem;
+    border-top: 1px solid var(--nestora-app-border);
+}
+
+@media (min-width: 576px) {
+    .nestora-app .dash-account-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.nestora-app .dash-account-item {
+    min-width: 0;
+}
+
+.nestora-app .dash-account-item dt {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--nestora-app-text-secondary);
+    margin-bottom: .25rem;
+}
+
+.nestora-app .dash-account-item dd {
+    margin: 0;
+    font-size: .9375rem;
+    color: var(--nestora-app-text-primary);
+    overflow-wrap: anywhere;
+}
+
+/* Check-in / check-out process cards */
+.nestora-app .dash-process {
+    border-radius: .875rem;
+    border-left: 4px solid var(--nestora-app-primary);
+}
+
+.nestora-app .dash-process-checkout {
+    border-left-color: #b9a073;
+}
+
+.nestora-app .dash-process-head {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.nestora-app .dash-process-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .625rem;
+    background: var(--nestora-app-secondary-soft);
+    color: var(--nestora-app-secondary-deep);
+}
+
+.nestora-app .dash-process-checkout .dash-process-icon {
+    background: var(--nestora-app-beige);
+    color: #6e5a33;
+}
+
+.nestora-app .dash-process-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--nestora-app-text-primary);
+}
+
+.nestora-app .dash-notif-item {
+    padding: .625rem .875rem;
+    border: 1px solid var(--nestora-app-border);
+    border-left: 3px solid var(--nestora-app-primary);
+    border-radius: .625rem;
+    background: #fdfbf5;
+}
+
+.nestora-app .dash-notif-item .app-text-caption {
+    margin-top: .25rem;
+}
+
+@media (max-width: 575.98px) {
+    .nestora-app .dash-stat-value {
+        font-size: 1.875rem;
+    }
+
+    .nestora-app .dash-welcome-inner {
+        padding: 1.125rem;
+        gap: .875rem;
+        align-items: flex-start;
+    }
+
+    .nestora-app .dash-welcome-avatar {
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: .75rem;
+        font-size: 1.25rem;
+    }
+
+    .nestora-app .dash-welcome .app-page-title {
+        font-size: 1.25rem;
+    }
+
+    .nestora-app .dash-panel-head {
+        padding: 1rem 1rem .875rem;
+    }
+
+    .nestora-app .dash-quick .card-body,
+    .nestora-app .dash-quick.card-body {
+        padding: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nestora-app .dash-stat,
+    .nestora-app .dash-quick {
+        transition: none;
+    }
+
+    .nestora-app .dash-quick:hover,
+    .nestora-app .dash-quick:focus-visible {
+        transform: none;
+    }
+}

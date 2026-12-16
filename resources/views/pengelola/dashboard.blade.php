@@ -9,21 +9,27 @@
 @section('content')
 <div class="app-page-head">
     <div class="app-page-head-copy">
-        <h1 class="app-page-title">Dashboard</h1>
+        <div class="label-mono mb-2">Ringkasan Operasional</div>
+        <h1 class="app-page-title">Dashboard Pengelola</h1>
         <p class="app-text-body text-secondary mb-0">
-            Selamat datang, {{ auth()->user()->name }}. Pantau tagihan sewa yang perlu ditindaklanjuti.
+            Selamat datang kembali, {{ auth()->user()->name }}. Pantau kondisi tagihan dan aktivitas operasional Nestora dari satu tempat.
         </p>
     </div>
 
     <a href="{{ route('pengelola.tagihan.index') }}" class="btn btn-nestora app-mobile-btn">Lihat Semua Tagihan</a>
 </div>
 
-<div class="row g-3 mb-3 mb-sm-4">
-    <div class="col-12 col-sm-4">
-        <div class="card card-elevated h-100">
-            <div class="card-body p-3">
-                <div class="label-mono app-stat-label mb-1">Tagihan Belum Lunas</div>
-                <div class="app-stat-value">{{ $ringkasan['belum_lunas'] }}</div>
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card card-elevated dash-stat dash-stat-sage h-100">
+            <div class="card-body">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                    </span>
+                    <div class="label-mono app-stat-label">Tagihan Belum Lunas</div>
+                </div>
+                <div class="dash-stat-value">{{ $ringkasan['belum_lunas'] }}</div>
                 <div class="app-text-caption">
                     Seluruh tagihan yang masih memiliki sisa pembayaran.
                 </div>
@@ -31,11 +37,16 @@
         </div>
     </div>
 
-    <div class="col-12 col-sm-4">
-        <div class="card card-elevated h-100">
-            <div class="card-body p-3">
-                <div class="label-mono app-stat-label mb-1">Tagihan Terlambat</div>
-                <div class="app-stat-value {{ $ringkasan['terlambat'] > 0 ? 'text-danger' : '' }}">
+    <div class="col-12 col-md-4">
+        <div class="card card-elevated dash-stat dash-stat-danger h-100">
+            <div class="card-body">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                    </span>
+                    <div class="label-mono app-stat-label">Tagihan Terlambat</div>
+                </div>
+                <div class="dash-stat-value {{ $ringkasan['terlambat'] > 0 ? 'text-danger' : '' }}">
                     {{ $ringkasan['terlambat'] }}
                 </div>
                 <div class="app-text-caption">
@@ -45,11 +56,16 @@
         </div>
     </div>
 
-    <div class="col-12 col-sm-4">
-        <div class="card card-elevated h-100">
-            <div class="card-body p-3">
-                <div class="label-mono app-stat-label mb-1">Mendekati Jatuh Tempo (H-{{ $ambangHari }})</div>
-                <div class="app-stat-value">{{ $ringkasan['mendekati_jatuh_tempo'] }}</div>
+    <div class="col-12 col-md-4">
+        <div class="card card-elevated dash-stat dash-stat-beige h-100">
+            <div class="card-body">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                    </span>
+                    <div class="label-mono app-stat-label">Mendekati Jatuh Tempo (H-{{ $ambangHari }})</div>
+                </div>
+                <div class="dash-stat-value">{{ $ringkasan['mendekati_jatuh_tempo'] }}</div>
                 <div class="app-text-caption">
                     Jatuh tempo hari ini sampai {{ $ambangHari }} hari ke depan.
                 </div>
@@ -61,56 +77,67 @@
 @php
     $seksiMonitoring = [
         [
-            'judul' => 'Tagihan Mendekati Jatuh Tempo',
-            'keterangan' => "Belum lunas dengan jatuh tempo hari ini hingga {$ambangHari} hari ke depan.",
-            'daftar' => $mendekatiJatuhTempo,
-            'total' => $ringkasan['mendekati_jatuh_tempo'],
-            'kosong' => "Tidak ada tagihan yang mendekati jatuh tempo dalam {$ambangHari} hari ke depan.",
-        ],
-        [
             'judul' => 'Tagihan Terlambat',
             'keterangan' => 'Belum lunas dan sudah melewati tanggal jatuh tempo.',
             'daftar' => $terlambat,
             'total' => $ringkasan['terlambat'],
             'kosong' => 'Tidak ada tagihan terlambat saat ini.',
+            'tone' => 'danger',
+        ],
+        [
+            'judul' => 'Tagihan Mendekati Jatuh Tempo',
+            'keterangan' => "Belum lunas dengan jatuh tempo hari ini hingga {$ambangHari} hari ke depan.",
+            'daftar' => $mendekatiJatuhTempo,
+            'total' => $ringkasan['mendekati_jatuh_tempo'],
+            'kosong' => "Tidak ada tagihan yang mendekati jatuh tempo dalam {$ambangHari} hari ke depan.",
+            'tone' => 'beige',
         ],
     ];
 @endphp
 
-<div class="d-flex flex-column gap-3 gap-sm-4">
+<div class="d-flex flex-column gap-3 gap-sm-4 mb-4">
     @foreach ($seksiMonitoring as $seksi)
-        <div class="card card-elevated">
-            <div class="card-body app-card-body pb-3 d-flex flex-wrap align-items-start align-items-sm-center justify-content-between gap-2">
-                <div>
-                    <h2 class="h5 fw-semibold mb-1">{{ $seksi['judul'] }}</h2>
-                    <p class="app-text-meta text-secondary mb-0">{{ $seksi['keterangan'] }}</p>
+        <section class="card card-elevated dash-panel dash-panel-{{ $seksi['tone'] }}">
+            <div class="card-body dash-panel-head">
+                <div class="dash-panel-title-wrap">
+                    <span class="dash-panel-dot" aria-hidden="true"></span>
+                    <div>
+                        <h2 class="h5 fw-semibold mb-1">{{ $seksi['judul'] }}</h2>
+                        <p class="app-text-meta text-secondary mb-0">{{ $seksi['keterangan'] }}</p>
+                    </div>
                 </div>
 
-                @if ($seksi['total'] > count($seksi['daftar']))
-                    <span class="app-text-caption">
-                        Menampilkan {{ count($seksi['daftar']) }} dari {{ $seksi['total'] }} tagihan
-                    </span>
-                @endif
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    @if ($seksi['total'] > count($seksi['daftar']))
+                        <span class="app-text-caption">
+                            Menampilkan {{ count($seksi['daftar']) }} dari {{ $seksi['total'] }} tagihan
+                        </span>
+                    @endif
+                    <span class="badge rounded-pill fw-medium dash-panel-count">{{ $seksi['total'] }} tagihan</span>
+                </div>
             </div>
 
             @if ($seksi['daftar'] === [])
-                <div class="card-body app-card-body pt-0">
-                    <div class="alert alert-light border mb-0 py-3 px-3 text-secondary app-text-body">
-                        {{ $seksi['kosong'] }}
+                <div class="card-body dash-panel-body pt-0">
+                    <div class="dash-empty">
+                        <span class="dash-empty-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4 4L19 7"/></svg>
+                        </span>
+                        <span>{{ $seksi['kosong'] }}</span>
                     </div>
                 </div>
             @else
                 {{-- Desktop: tabel penuh mulai ≥1200px --}}
                 <div class="table-responsive d-none d-xl-block">
-                    <table class="table align-middle mb-0">
-                        <thead class="bg-light">
+                    <table class="table align-middle mb-0 dash-table">
+                        <thead>
                             <tr>
                                 <th scope="col" class="label-mono py-3 px-4 border-bottom">Penghuni</th>
                                 <th scope="col" class="label-mono py-3 px-3 border-bottom">Kamar</th>
                                 <th scope="col" class="label-mono py-3 px-3 border-bottom">Periode</th>
-                                <th scope="col" class="label-mono py-3 px-3 border-bottom">Nominal</th>
-                                <th scope="col" class="label-mono py-3 px-3 border-bottom">Dibayar</th>
-                                <th scope="col" class="label-mono py-3 px-3 border-bottom">Sisa</th>
+                                <th scope="col" class="label-mono py-3 px-3 border-bottom text-end">Nominal</th>
+                                <th scope="col" class="label-mono py-3 px-3 border-bottom text-end">Dibayar</th>
+                                <th scope="col" class="label-mono py-3 px-3 border-bottom text-end">Sisa</th>
                                 <th scope="col" class="label-mono py-3 px-3 border-bottom">Jatuh Tempo</th>
                                 <th scope="col" class="label-mono py-3 px-4 border-bottom">Status</th>
                             </tr>
@@ -119,7 +146,7 @@
                             @foreach ($seksi['daftar'] as $baris)
                                 <tr>
                                     <td class="px-4 py-3">
-                                        <div class="app-text-meta">{{ $baris['nama_penghuni'] }}</div>
+                                        <div class="fw-medium app-text-meta">{{ $baris['nama_penghuni'] }}</div>
                                         <div class="app-text-caption">{{ $baris['no_hp'] }}</div>
                                     </td>
                                     <td class="px-3 py-3">
@@ -129,13 +156,13 @@
                                     <td class="px-3 py-3 app-text-meta">
                                         {{ $baris['periode_tagihan']->format('d/m/Y') }}
                                     </td>
-                                    <td class="px-3 py-3 fw-semibold app-text-meta">
+                                    <td class="px-3 py-3 app-text-meta text-end dash-num">
                                         {{ \App\Models\Kamar::formatRupiah($baris['nominal_tagihan']) }}
                                     </td>
-                                    <td class="px-3 py-3 app-text-meta">
+                                    <td class="px-3 py-3 app-text-meta text-end dash-num">
                                         {{ \App\Models\Kamar::formatRupiah($baris['total_dibayar']) }}
                                     </td>
-                                    <td class="px-3 py-3 fw-semibold app-text-meta">
+                                    <td class="px-3 py-3 fw-semibold app-text-meta text-end dash-num">
                                         {{ \App\Models\Kamar::formatRupiah($baris['sisa_tagihan']) }}
                                     </td>
                                     <td class="px-3 py-3 app-text-meta">
@@ -151,15 +178,20 @@
                 </div>
 
                 {{-- Mobile & tablet: daftar card ringkas --}}
-                <div class="app-mobile-list d-xl-none px-3 pb-3">
+                <div class="app-mobile-list d-xl-none px-3 pb-3 px-sm-4">
                     @foreach ($seksi['daftar'] as $baris)
-                        <article class="app-mobile-card">
+                        <article class="app-mobile-card dash-bill-card">
                             <div class="app-mobile-card-head">
                                 <div>
                                     <h3 class="app-mobile-card-title">{{ $baris['nama_penghuni'] }}</h3>
                                     <div class="app-mobile-card-sub">{{ $baris['no_hp'] }}</div>
                                 </div>
                                 <x-badge-status :status="$baris['status']" />
+                            </div>
+
+                            <div class="dash-bill-amount">
+                                <span class="app-mobile-card-sub">Sisa Tagihan</span>
+                                <span class="dash-bill-amount-value">{{ \App\Models\Kamar::formatRupiah($baris['sisa_tagihan']) }}</span>
                             </div>
 
                             <dl class="app-kv-list">
@@ -180,10 +212,6 @@
                                     <dd>{{ \App\Models\Kamar::formatRupiah($baris['total_dibayar']) }}</dd>
                                 </div>
                                 <div class="app-kv-row">
-                                    <dt>Sisa</dt>
-                                    <dd class="fw-semibold">{{ \App\Models\Kamar::formatRupiah($baris['sisa_tagihan']) }}</dd>
-                                </div>
-                                <div class="app-kv-row">
                                     <dt>Jatuh Tempo</dt>
                                     <dd>{{ $baris['jatuh_tempo']->format('d/m/Y') }}</dd>
                                 </div>
@@ -192,7 +220,55 @@
                     @endforeach
                 </div>
             @endif
-        </div>
+        </section>
     @endforeach
 </div>
+
+<section>
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-semibold mb-1">Akses Cepat</h2>
+            <p class="app-text-meta text-secondary mb-0">Pintasan menuju aktivitas operasional sehari-hari.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{{ route('pengelola.kamar.index') }}" class="card card-elevated dash-quick card-body">
+                <span class="dash-quick-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/></svg>
+                </span>
+                <span class="dash-quick-title">Data Kamar</span>
+                <span class="dash-quick-desc">Kelola kamar, tarif, dan ketersediaan.</span>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{{ route('pengelola.pemesanan.index') }}" class="card card-elevated dash-quick card-body">
+                <span class="dash-quick-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+                </span>
+                <span class="dash-quick-title">Pemesanan</span>
+                <span class="dash-quick-desc">Tinjau dan proses reservasi penghuni.</span>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{{ route('pengelola.tagihan.index') }}" class="card card-elevated dash-quick card-body">
+                <span class="dash-quick-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                </span>
+                <span class="dash-quick-title">Tagihan</span>
+                <span class="dash-quick-desc">Buat tagihan dan catat pembayaran tunai.</span>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{{ route('pengelola.riwayat-pembayaran.index') }}" class="card card-elevated dash-quick card-body">
+                <span class="dash-quick-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                <span class="dash-quick-title">Riwayat Pembayaran</span>
+                <span class="dash-quick-desc">Telusuri histori tagihan dan transaksi.</span>
+            </a>
+        </div>
+    </div>
+</section>
 @endsection
