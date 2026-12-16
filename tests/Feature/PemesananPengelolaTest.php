@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\JenisSewa;
+use App\Enums\Role;
 use App\Enums\StatusKamar;
 use App\Enums\StatusPemesanan;
 use App\Enums\StatusSewa;
+use App\Enums\StatusUser;
 use App\Models\DetailPemesanan;
 use App\Models\Kamar;
 use App\Models\Pemesanan;
@@ -458,9 +460,47 @@ class PemesananPengelolaTest extends TestCase
         $this->assertStringContainsString('DISETUJUI', $pesan);
 
         // Hanya tautan untuk pengiriman manual, bukan klaim terkirim otomatis.
-        $response->assertSee('kirim manual', false);
+        $response->assertSee('Buka Pesan WhatsApp (kirim manual)');
         $response->assertSee('target="_blank"', false);
         $response->assertSee('rel="noopener noreferrer"', false);
+        $response->assertDontSee('Nestora belum mengirim notifikasi otomatis');
+    }
+
+    public function test_detail_disetujui_tanpa_akun_tidak_menjanjikan_notifikasi_in_app(): void
+    {
+        $kamar = $this->buatKamar();
+        $pemesanan = $this->buatPengajuan([['id_kamar' => $kamar->getKey()]], [], StatusPemesanan::Disetujui);
+
+        $response = $this->actingAs($this->pengelola())
+            ->get(route('pengelola.pemesanan.show', $pemesanan))
+            ->assertOk();
+
+        $response->assertSee('belum terhubung dengan akun penghuni');
+        $response->assertSee('notifikasi dalam aplikasi');
+        $response->assertSee('WhatsApp manual');
+        $response->assertDontSee('juga dikirim sebagai notifikasi dalam aplikasi');
+        $response->assertDontSee('WhatsApp API otomatis');
+    }
+
+    public function test_detail_disetujui_dengan_akun_menjelaskan_notifikasi_in_app_dan_whatsapp_manual(): void
+    {
+        $kamar = $this->buatKamar();
+        $pengguna = User::factory()->create([
+            'role' => Role::Penghuni,
+            'status' => StatusUser::Aktif,
+        ]);
+        $pemesanan = $this->buatPengajuan([['id_kamar' => $kamar->getKey()]], [
+            'id_user' => $pengguna->getKey(),
+        ], StatusPemesanan::Disetujui);
+
+        $response = $this->actingAs($this->pengelola())
+            ->get(route('pengelola.pemesanan.show', $pemesanan))
+            ->assertOk();
+
+        $response->assertSee('juga dikirim sebagai notifikasi dalam aplikasi');
+        $response->assertSee('kirim sendiri secara manual');
+        $response->assertDontSee('belum terhubung dengan akun penghuni');
+        $response->assertDontSee('WhatsApp API otomatis');
     }
 
     public function test_tautan_whatsapp_membawa_alasan_penolakan(): void

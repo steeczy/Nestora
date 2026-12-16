@@ -175,10 +175,19 @@
         <div class="card-body p-4">
             <div class="label-mono mb-3">Sampaikan Hasil ke Calon Penghuni</div>
 
-            <p class="text-secondary" style="font-size:.875rem">
-                Nestora belum mengirim notifikasi otomatis. Gunakan tautan di bawah untuk membuka
-                pesan WhatsApp, lalu kirim sendiri kepada calon penghuni.
-            </p>
+            @if ($pemesanan->id_user !== null)
+                <p class="text-secondary" style="font-size:.875rem">
+                    Hasil keputusan ini juga dikirim sebagai notifikasi dalam aplikasi ke akun penghuni yang
+                    terhubung dengan pengajuan ini. Untuk menyapa langsung lewat WhatsApp, gunakan tautan di
+                    bawah untuk membuka pesan, lalu kirim sendiri secara manual.
+                </p>
+            @else
+                <p class="text-secondary" style="font-size:.875rem">
+                    Pengajuan ini belum terhubung dengan akun penghuni, sehingga notifikasi dalam aplikasi
+                    belum dapat dikirim. Hubungi calon penghuni melalui tautan pesan WhatsApp manual di bawah
+                    (bila nomor valid) atau melalui email dan nomor yang tertera.
+                </p>
+            @endif
 
             <dl class="row mb-3" style="font-size:.875rem">
                 <dt class="col-sm-3 text-secondary fw-normal">Email</dt>
