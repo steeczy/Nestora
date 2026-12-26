@@ -8,6 +8,7 @@ use App\Enums\StatusUser;
 use App\Models\AktivasiAkun;
 use App\Models\Pemesanan;
 use App\Models\User;
+use App\Support\Email;
 use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -45,7 +46,7 @@ class AktivasiAkunService
             // Balapan dua request dengan email sama: unique users.email adalah
             // perlindungan terakhir. Hanya exception yang benar-benar berarti
             // email sudah dipakai yang diterjemahkan; selain itu diteruskan.
-            if (! User::query()->where('email', $pemesanan->email_pemesan)->exists()) {
+            if (! User::query()->whereRaw('LOWER(email) = ?', [Email::normalisasi($pemesanan->email_pemesan)])->exists()) {
                 throw $e;
             }
 
@@ -80,16 +81,22 @@ class AktivasiAkunService
                 );
             }
 
-            if (User::query()->where('email', $terkunci->email_pemesan)->exists()) {
+            $emailAkun = Email::normalisasi($terkunci->email_pemesan);
+
+            if ($emailAkun === null) {
+                throw new DomainException('Email pemesan tidak valid.');
+            }
+
+            if (User::query()->whereRaw('LOWER(email) = ?', [$emailAkun])->exists()) {
                 throw new DomainException(
-                    "Email {$terkunci->email_pemesan} sudah dipakai akun lain. ".
+                    "Email {$emailAkun} sudah dipakai akun lain. ".
                     'Gunakan email berbeda atau hubungkan akun yang sudah ada secara manual.'
                 );
             }
 
             $user = new User([
                 'name' => $terkunci->nama_pemesan,
-                'email' => $terkunci->email_pemesan,
+                'email' => $emailAkun,
                 'no_hp' => $terkunci->no_hp_pemesan,
             ]);
             $user->role = Role::Penghuni;
@@ -101,7 +108,9 @@ class AktivasiAkunService
             $terkunci->id_user = $user->getKey();
             $terkunci->save();
 
-            // Beri tahu penghuni bahwa reservasi yang sudah disetujui kini tertaut ke akunnya.
+            // Beri tahu penghuni bahwa reservasi yang sudah disetujui kini tertaut ke
+            // akunnya. Guard idempoten di NotifikasiService mencegah notifikasi ganda
+            // bila persetujuan sudah mengirimkannya.
             $this->notifikasiService->kirimHasilReservasi($terkunci);
 
             return [

@@ -111,7 +111,7 @@ class CheckoutService
             [$pemesanan, $terkunci, $kamar] = $this->kunciUntukVerifikasi($detail);
 
             $terkunci->status_pengajuan_checkout = StatusPengajuan::Disetujui;
-            $terkunci->tgl_verifikasi_checkout = $this->sekarang();
+            $terkunci->tgl_verifikasi_checkout = $this->timestampUtc();
             $terkunci->alasan_penolakan_checkout = null;
             $terkunci->status_sewa = StatusSewa::Selesai;
             $terkunci->save();
@@ -150,7 +150,7 @@ class CheckoutService
             [$pemesanan, $terkunci, $kamar] = $this->kunciUntukVerifikasi($detail);
 
             $terkunci->status_pengajuan_checkout = StatusPengajuan::Ditolak;
-            $terkunci->tgl_verifikasi_checkout = $this->sekarang();
+            $terkunci->tgl_verifikasi_checkout = $this->timestampUtc();
             $terkunci->alasan_penolakan_checkout = $alasan;
             $terkunci->save();
 
@@ -273,16 +273,16 @@ class CheckoutService
             'id_tagihan' => null,
             'jenis' => $jenis,
             'pesan' => $pesan,
-            'tgl_kirim' => $this->sekarang(),
+            'tgl_kirim' => $this->timestampUtc(),
             'sudah_dibaca' => false,
             'kanal' => 'dalam_sistem',
             'status_pengiriman' => 'terkirim',
         ]);
     }
 
-    private function sekarang(): CarbonImmutable
+    private function timestampUtc(): CarbonImmutable
     {
-        return CarbonImmutable::now(PemesananService::ZONA_WAKTU);
+        return CarbonImmutable::now('UTC');
     }
 
     /**
@@ -290,6 +290,6 @@ class CheckoutService
      */
     private function hariIni(): CarbonImmutable
     {
-        return $this->sekarang()->startOfDay();
+        return CarbonImmutable::now(PemesananService::ZONA_WAKTU)->startOfDay();
     }
 }

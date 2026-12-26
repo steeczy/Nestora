@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PembayaranOnlineController;
 use App\Http\Controllers\AktivasiAkunController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckinPengelolaController;
@@ -9,12 +10,14 @@ use App\Http\Controllers\CheckoutPenghuniController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KamarController;
 use App\Http\Controllers\LaporanKeuanganController;
+use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\PemesananPengelolaController;
 use App\Http\Controllers\PenghuniController;
 use App\Http\Controllers\PenghuniDashboardController;
+use App\Http\Controllers\PengaturanPenghuniController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RiwayatPembayaranPengelolaController;
 use App\Http\Controllers\RiwayatPembayaranPenghuniController;
@@ -55,6 +58,9 @@ Route::post('/aktivasi/{token}', [AktivasiAkunController::class, 'simpan'])
     ->middleware('throttle:10,1')
     ->name('aktivasi.simpan');
 
+Route::post('/midtrans/notification', [MidtransNotificationController::class, 'handle'])
+    ->name('midtrans.notification');
+
 /*
 |--------------------------------------------------------------------------
 | Autentikasi (FR-01)
@@ -84,6 +90,10 @@ Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni
     // Melihat tagihan sewa milik sendiri (NST-013, FR-13).
     Route::get('/tagihan', [TagihanPenghuniController::class, 'index'])->name('tagihan.index');
     Route::get('/tagihan/{tagihan}', [TagihanPenghuniController::class, 'show'])->name('tagihan.show');
+    // Memulai pembayaran online melalui Midtrans (NST-010).
+    Route::post('/tagihan/{tagihan}/bayar-online', [PembayaranOnlineController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('tagihan.bayar-online');
 
     // Riwayat pembayaran milik sendiri (NST-014, FR-14).
     Route::get('/riwayat-pembayaran', [RiwayatPembayaranPenghuniController::class, 'index'])->name('riwayat-pembayaran.index');
@@ -92,6 +102,10 @@ Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
     Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
+
+    // Persetujuan pengingat tagihan WhatsApp milik sendiri.
+    Route::get('/pengaturan', [PengaturanPenghuniController::class, 'index'])->name('pengaturan.index');
+    Route::post('/pengaturan/whatsapp', [PengaturanPenghuniController::class, 'whatsapp'])->name('pengaturan.whatsapp');
 });
 
 /*

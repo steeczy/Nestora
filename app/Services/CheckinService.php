@@ -34,6 +34,8 @@ class CheckinService
 
     public const ALASAN_MAKS = 500;
 
+    public function __construct(private readonly TagihanService $tagihanService) {}
+
     /**
      * Ajukan check-in untuk satu detail pemesanan milik penghuni.
      */
@@ -119,13 +121,15 @@ class CheckinService
             [$pemesanan, $terkunci, $kamar] = $this->kunciUntukVerifikasi($detail);
 
             $terkunci->status_pengajuan_checkin = StatusPengajuan::Disetujui;
-            $terkunci->tgl_verifikasi_checkin = $this->sekarang();
+            $terkunci->tgl_verifikasi_checkin = $this->timestampUtc();
             $terkunci->alasan_penolakan_checkin = null;
             $terkunci->status_sewa = StatusSewa::Aktif;
             $terkunci->save();
 
             $kamar->status_kamar = StatusKamar::Terisi;
             $kamar->save();
+
+            $this->tagihanService->buatTagihanUntukDetail($terkunci);
 
             $this->catat(
                 $pemesanan->id_user,
@@ -158,7 +162,7 @@ class CheckinService
             [$pemesanan, $terkunci, $kamar] = $this->kunciUntukVerifikasi($detail);
 
             $terkunci->status_pengajuan_checkin = StatusPengajuan::Ditolak;
-            $terkunci->tgl_verifikasi_checkin = $this->sekarang();
+            $terkunci->tgl_verifikasi_checkin = $this->timestampUtc();
             $terkunci->alasan_penolakan_checkin = $alasan;
             $terkunci->save();
 
@@ -251,7 +255,7 @@ class CheckinService
             return;
         }
 
-        $waktu = $this->sekarang();
+        $waktu = $this->timestampUtc();
 
         Notifikasi::query()->create([
             'id_user' => $idUser,
@@ -265,17 +269,17 @@ class CheckinService
         ]);
     }
 
-    private function sekarang(): CarbonImmutable
+    private function timestampUtc(): CarbonImmutable
     {
-        return CarbonImmutable::now(PemesananService::ZONA_WAKTU);
+        return CarbonImmutable::now('UTC');
     }
 
     /**
-     * Tanggal hari ini di zona Jakarta, sebagai awal hari.
+     * Tanggal operasional hari ini di zona Jakarta, sebagai awal hari.
      */
     private function hariIni(): CarbonImmutable
     {
-        return $this->sekarang()->startOfDay();
+        return CarbonImmutable::now(PemesananService::ZONA_WAKTU)->startOfDay();
     }
 
     /**

@@ -51,7 +51,7 @@ class NotifikasiService
             'id_tagihan' => $idTagihan,
             'jenis' => $jenis,
             'pesan' => $pesan,
-            'tgl_kirim' => CarbonImmutable::now(PemesananService::ZONA_WAKTU),
+            'tgl_kirim' => CarbonImmutable::now('UTC'),
             'sudah_dibaca' => false,
             'kanal' => 'dalam_sistem',
             'status_pengiriman' => 'terkirim',
@@ -100,7 +100,7 @@ class NotifikasiService
                 ? 'Silakan selesaikan aktivasi akun dan ikuti jadwal check-in.'
                 : 'Silakan ikuti jadwal check-in.';
 
-            $this->kirimKeUser(
+            $this->kirimSekali(
                 (int) $pemesanan->id_user,
                 'hasil_reservasi_disetujui',
                 "Pengajuan reservasi #{$pemesanan->getKey()} Anda telah disetujui Pengelola Kost. {$instruksi}",
@@ -112,12 +112,35 @@ class NotifikasiService
         if ($pemesanan->status_pemesanan === StatusPemesanan::Ditolak) {
             $alasan = $pemesanan->alasan_penolakan ?: '-';
 
-            $this->kirimKeUser(
+            $this->kirimSekali(
                 (int) $pemesanan->id_user,
                 'hasil_reservasi_ditolak',
                 "Pengajuan reservasi #{$pemesanan->getKey()} ditolak Pengelola Kost. Alasan: {$alasan}.",
             );
         }
+    }
+
+    /**
+     * Kirim notifikasi hasil reservasi satu kali per keputusan.
+     *
+     * Persetujuan dan pembuatan akun otomatis sama-sama memanggil
+     * kirimHasilReservasi(); pesan memuat nomor pengajuan sehingga pengecekan
+     * pesan yang sama cukup untuk mencegah notifikasi ganda tanpa memblokir
+     * pengajuan lain milik user yang sama.
+     */
+    private function kirimSekali(int $idUser, string $jenis, string $pesan): void
+    {
+        $sudahAda = Notifikasi::query()
+            ->where('id_user', $idUser)
+            ->where('jenis', $jenis)
+            ->where('pesan', $pesan)
+            ->exists();
+
+        if ($sudahAda) {
+            return;
+        }
+
+        $this->kirimKeUser($idUser, $jenis, $pesan);
     }
 
     public function kirimTagihanDibuat(Tagihan $tagihan): void
@@ -142,6 +165,23 @@ class NotifikasiService
      */
     public function kirimPembayaranTunaiDiterima(Tagihan $tagihan, string $jumlahBayar, string $sisa): void
     {
+        $this->kirimPembayaranDiterima($tagihan, 'Pembayaran tunai', $jumlahBayar, $sisa);
+    }
+
+    /**
+     * Pembayaran online berhasil; dipanggil hanya pada transisi pertama ke Berhasil.
+     */
+    public function kirimPembayaranOnlineDiterima(Tagihan $tagihan, string $jumlahBayar, string $sisa): void
+    {
+        $this->kirimPembayaranDiterima($tagihan, 'Pembayaran online', $jumlahBayar, $sisa);
+    }
+
+    private function kirimPembayaranDiterima(
+        Tagihan $tagihan,
+        string $labelPembayaran,
+        string $jumlahBayar,
+        string $sisa,
+    ): void {
         $tagihan->loadMissing('detailPemesanan.pemesanan');
         $pemesanan = $tagihan->detailPemesanan?->pemesanan;
 
@@ -151,12 +191,13 @@ class NotifikasiService
 
         $lunas = bccomp($sisa, '0.00', 2) <= 0;
 
-        $pesan = 'Pembayaran tunai sebesar '.Kamar::formatRupiah($jumlahBayar)
+        $pesan = $labelPembayaran.' sebesar '.Kamar::formatRupiah($jumlahBayar)
             ." untuk tagihan #{$tagihan->getKey()} periode "
-            .$tagihan->periode_tagihan->format('d/m/Y').' telah diterima. '
-            .($lunas
-                ? 'Tagihan telah lunas.'
-                : 'Pembayaran parsial diterima. Sisa tagihan: '.Kamar::formatRupiah($sisa).'.');
+            .$tagihan->periode_tagihan->format('d/m/Y').' telah diterima ';
+
+        $pesan .= $lunas
+            ? 'Tagihan telah lunas.'
+            : 'Pembayaran parsial diterima. Sisa tagihan: '.Kamar::formatRupiah($sisa).'.';
 
         $this->kirimKeUser((int) $pemesanan->id_user, 'pembayaran_diterima', $pesan, (int) $tagihan->getKey());
     }

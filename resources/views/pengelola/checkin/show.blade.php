@@ -88,7 +88,7 @@
             <dd class="col-sm-8 mb-2">{{ $detail->tgl_pengajuan_checkin?->format('d/m/Y') ?? '-' }}</dd>
 
             <dt class="col-sm-4 text-secondary fw-normal mb-2">Tanggal Verifikasi</dt>
-            <dd class="col-sm-8 mb-2">{{ $detail->tgl_verifikasi_checkin?->format('d/m/Y H:i') ?? '-' }}</dd>
+            <dd class="col-sm-8 mb-2">{{ $detail->tglVerifikasiCheckinWib()?->format('d/m/Y H:i') ?? '-' }}</dd>
 
             <dt class="col-sm-4 text-secondary fw-normal mb-0">Alasan Penolakan</dt>
             <dd class="col-sm-8 mb-0">{{ $detail->alasan_penolakan_checkin ?? '-' }}</dd>
@@ -151,7 +151,7 @@
                     <li class="app-notif-item {{ $item->sudah_dibaca ? '' : 'is-unread' }}">
                         <div>{{ $item->pesan }}</div>
                         <div class="app-text-caption">
-                            {{ $item->tgl_kirim->format('d/m/Y H:i') }}
+                            {{ $item->tglKirimWib()?->format('d/m/Y H:i') ?? '-' }}
                         </div>
                     </li>
                 @endforeach

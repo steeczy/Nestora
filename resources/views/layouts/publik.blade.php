@@ -21,9 +21,11 @@
     @include('publik.partials.about')
     @include('publik.partials.rooms')
     @include('publik.partials.facilities')
+    @include('publik.partials.location')
     @include('publik.partials.booking-steps')
     @include('publik.partials.faq')
 </main>
 
 @include('publik.partials.footer')
+@include('publik.partials.whatsapp-float')
 @endsection

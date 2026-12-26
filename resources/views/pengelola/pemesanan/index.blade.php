@@ -60,7 +60,7 @@
         </div>
     </div>
 @else
-    <div class="card">
+    <div class="card d-none d-lg-block">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead class="bg-light">
@@ -105,6 +105,39 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    {{-- Mobile/tablet: kartu pengajuan vertikal --}}
+    <div class="app-mobile-list d-lg-none">
+        @foreach ($daftar as $pemesanan)
+            <article class="app-mobile-card">
+                <div class="app-mobile-card-head">
+                    <div>
+                        <h2 class="app-mobile-card-title">Pengajuan #{{ $pemesanan->getKey() }}</h2>
+                        <div class="app-mobile-card-sub">{{ $pemesanan->nama_pemesan }}</div>
+                        <div class="app-mobile-card-sub">{{ $pemesanan->email_pemesan }}</div>
+                    </div>
+                    <x-badge-status :status="$pemesanan->status_pemesanan" />
+                </div>
+
+                <dl class="app-kv-list">
+                    <div class="app-kv-row">
+                        <dt>Tanggal</dt>
+                        <dd>{{ $pemesanan->tgl_pemesanan->format('d M Y') }}</dd>
+                    </div>
+                    <div class="app-kv-row">
+                        <dt>Kamar</dt>
+                        <dd>{{ $pemesanan->detail_count }} kamar</dd>
+                    </div>
+                    <div class="app-kv-row">
+                        <dt>Total</dt>
+                        <dd>{{ \App\Models\Kamar::formatRupiah($pemesanan->total_harga) }}</dd>
+                    </div>
+                </dl>
+
+                <a href="{{ route('pengelola.pemesanan.show', $pemesanan) }}" class="btn btn-outline-nestora app-mobile-btn">Detail</a>
+            </article>
+        @endforeach
     </div>
 
     <div class="mt-3">

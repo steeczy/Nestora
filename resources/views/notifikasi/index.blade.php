@@ -78,7 +78,7 @@
                                 </span>
                             </div>
                             <div class="app-text-caption">
-                                {{ $item->tgl_kirim->format('d/m/Y H:i') }}
+                                {{ $item->tglKirimWib()?->format('d/m/Y H:i') ?? '-' }}
                             </div>
                         </div>
 

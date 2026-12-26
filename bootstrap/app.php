@@ -18,6 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureRole::class,
         ]);
 
+        // Webhook Midtrans publik dan diautentikasi lewat signature payload,
+        // bukan token CSRF/session pengguna. Hanya path ini yang dikecualikan.
+        $middleware->preventRequestForgery(except: [
+            'midtrans/notification',
+        ]);
+
         // Pengguna yang sudah login dan membuka /login diarahkan ke area
         // sesuai role-nya, bukan ke landing publik.
         $middleware->redirectUsersTo(

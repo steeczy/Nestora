@@ -1,4 +1,4 @@
-<section class="public-section public-faq">
+<section id="faq" class="public-section public-faq">
     <div class="container">
         <div class="public-faq-card rounded-4 p-4 p-lg-5">
             <div class="row g-4 g-lg-5">

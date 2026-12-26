@@ -1,5 +1,5 @@
 /*
- * Nestora — satu-satunya framework CSS adalah Bootstrap.
+ * Nestora â€” satu-satunya framework CSS adalah Bootstrap.
  *
  * Token warna Nestora dipertahankan dari prototipe dan dipetakan ke variabel
  * Bootstrap agar komponen bawaan mengikuti palet yang sama.
@@ -559,6 +559,11 @@ body {
     border-bottom-color: currentColor;
 }
 
+.public-nav-link.is-active {
+    border-bottom-color: currentColor;
+    font-weight: 600;
+}
+
 @media (min-width: 1400px) {
     .public-nav-menu {
         column-gap: 2.25rem;
@@ -926,6 +931,8 @@ body {
 /* Section umum */
 .public-section {
     padding: 4.5rem 0;
+    /* Kompensasi navbar fixed agar judul section tidak tertutup saat anchor diklik. */
+    scroll-margin-top: 5.5rem;
 }
 
 .public-section:nth-child(even) {
@@ -969,6 +976,308 @@ body {
 .public-link-disabled:focus {
     color: #9a918a;
     text-decoration: none;
+}
+
+/* Kontak sekunder di hero: sengaja lebih tenang dari CTA utama. */
+.public-hero-contact {
+    color: #f4efe8;
+    font-size: .875rem;
+    opacity: .85;
+}
+
+.public-hero-contact:hover,
+.public-hero-contact:focus {
+    color: #fff;
+    opacity: 1;
+    text-decoration: underline;
+}
+
+.public-hero-actions {
+    margin-bottom: 1rem;
+}
+
+/* CTA sekunder hero: garis tipis, bukan tombol padat, agar tidak bersaing. */
+.btn-public-ghost {
+    background: rgba(255, 255, 255, .06);
+    color: #f7f4ee;
+    border: 1px solid rgba(247, 244, 238, .55);
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+    transition: background-color 200ms ease, border-color 200ms ease, transform 150ms ease;
+}
+
+.btn-public-ghost:hover,
+.btn-public-ghost:focus-visible {
+    background: rgba(247, 244, 238, .16);
+    border-color: #f7f4ee;
+    color: #fff;
+}
+
+.btn-public-ghost:active {
+    transform: translateY(1px);
+}
+/* Floating WhatsApp: jalur konsultasi, bukan CTA utama pemesanan.
+   Wrapper fixed menampung mini chat card dan tombol sebagai satu kelompok
+   vertikal, sehingga jarak antar keduanya selalu konsisten. */
+.public-wa {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .75rem;
+}
+
+/* Mini chat card */
+.public-wa-teaser {
+    position: relative;
+    width: 21rem;
+    max-width: calc(100vw - 2rem);
+    background: var(--nestora-soft-white);
+    color: var(--nestora-espresso);
+    border-radius: 1.125rem;
+    border: 1px solid var(--nestora-line);
+    box-shadow: 0 18px 44px rgba(31, 51, 43, .18);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.public-wa-teaser[hidden] {
+    display: none;
+}
+
+.public-wa-teaser.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.public-wa-card-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem 1rem 1rem 1.125rem;
+    background: var(--nestora-forest);
+    color: #fff;
+}
+
+.public-wa-card-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--nestora-warm-ivory);
+    color: var(--nestora-forest);
+}
+
+.public-wa-card-mark svg {
+    width: 1.375rem;
+    height: 1.1rem;
+}
+
+.public-wa-card-brand {
+    min-width: 0;
+    flex: 1;
+}
+
+.public-wa-card-title {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    margin: 0;
+}
+
+.public-wa-card-subtitle {
+    margin: .125rem 0 0;
+    font-size: .75rem;
+    line-height: 1.35;
+    color: rgba(245, 242, 234, .78);
+}
+
+.public-wa-teaser-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(245, 242, 234, .12);
+    color: rgba(245, 242, 234, .85);
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.public-wa-teaser-close:hover,
+.public-wa-teaser-close:focus-visible {
+    background: rgba(245, 242, 234, .24);
+    color: #fff;
+}
+
+.public-wa-card-body {
+    padding: 1.125rem;
+    background: var(--nestora-warm-ivory);
+}
+
+.public-wa-card-heading {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--nestora-forest);
+    margin: 0 0 .375rem;
+}
+
+.public-wa-card-text {
+    font-size: .875rem;
+    line-height: 1.5;
+    color: #5e524a;
+    margin: 0 0 1rem;
+}
+
+.public-wa-card-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    width: 100%;
+    padding: .6875rem 1rem;
+    border-radius: .75rem;
+    background: #1f6b47;
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(31, 107, 71, .22);
+    transition: background-color 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+}
+
+.public-wa-card-action:hover,
+.public-wa-card-action:focus-visible {
+    background: #1a5a3b;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(31, 107, 71, .28);
+}
+
+.public-wa-card-action:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(31, 107, 71, .22);
+}
+
+.public-wa-card-note {
+    margin: .625rem 0 0;
+    text-align: center;
+    font-size: .75rem;
+    color: #7d7268;
+}
+
+/* Tombol mengambang */
+.public-wa-float {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .625rem 1rem;
+    border-radius: 2rem;
+    background: #1f6b47;
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(31, 51, 43, .22);
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.public-wa-float:hover,
+.public-wa-float:focus-visible {
+    background: #1a5a3b;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(31, 51, 43, .28);
+}
+
+.public-wa-float:active {
+    transform: translateY(0);
+}
+
+.public-wa-float-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+}
+
+/* Di mobile card melebar mengikuti viewport dan tombol menjadi bulat; label
+   tetap ada untuk pembaca layar. */
+@media (max-width: 767.98px) {
+    .public-wa {
+        right: max(1rem, env(safe-area-inset-right));
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        left: 1rem;
+        align-items: flex-end;
+    }
+
+    .public-wa-teaser {
+        width: 100%;
+        max-width: none;
+    }
+
+    .public-wa-card-header {
+        padding: .875rem 1rem;
+    }
+
+    .public-wa-card-body {
+        padding: 1rem;
+    }
+
+    .public-wa-float {
+        width: 3.375rem;
+        height: 3.375rem;
+        padding: 0;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .public-wa-float-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .public-wa-teaser,
+    .public-wa-float,
+    .public-wa-card-action,
+    .public-wa-teaser-close {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js-reveal-ready [data-reveal],
+    .js-reveal-ready [data-reveal].is-revealed {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .public-room-img img,
+    .public-room-card,
+    .public-step-card {
+        transition: none;
+    }
 }
 
 .public-about-watermark {
@@ -1059,9 +1368,22 @@ body {
 }
 
 /* Fasilitas */
+/* Grid fasilitas: tinggi seragam, tetap rapat walau hanya sedikit item. */
+.public-facility-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: .875rem;
+}
+
 .public-facility-item {
     background: var(--nestora-soft-white);
     border: 1px solid var(--nestora-line);
+}
+
+.public-facility-label {
+    font-size: .9375rem;
+    font-weight: 500;
+    line-height: 1.35;
 }
 
 .public-facility-icon {
@@ -1107,7 +1429,7 @@ body {
     color: #5e524a;
 }
 
-/* Closing brand reveal — adaptasi emblem The Henson dengan mark Nestora. */
+/* Closing brand reveal â€” adaptasi emblem The Henson dengan mark Nestora. */
 .public-closing-band {
     background: var(--nestora-forest);
     padding: 5.5rem 0 3rem;
@@ -1260,7 +1582,7 @@ body {
 }
 
 
-/* NST-014 UI/UX REFINEMENT — scoped to internal app only */
+/* NST-014 UI/UX REFINEMENT â€” scoped to internal app only */
 .nestora-app .riwayat-header {
     margin-bottom: 1.5rem;
 }
@@ -1563,7 +1885,7 @@ body {
     font-size: .75rem;
 }
 
-/* Penghuni — desktop table & responsive transaction cards */
+/* Penghuni â€” desktop table & responsive transaction cards */
 .nestora-app .riwayat-penghuni-table {
     margin-bottom: 0;
 }
@@ -1655,7 +1977,7 @@ body {
 }
 
 
-/* NESTORA RESPONSIVE REFINEMENT — INTERNAL PAGES */
+/* NESTORA RESPONSIVE REFINEMENT â€” INTERNAL PAGES */
 .nestora-app {
     width: 100%;
 }
@@ -2145,7 +2467,7 @@ body {
 }
 
 
-/* NESTORA DASHBOARD REDESIGN — Pengelola & Penghuni */
+/* NESTORA DASHBOARD REDESIGN â€” Pengelola & Penghuni */
 .nestora-app .dash-stat {
     position: relative;
     overflow: hidden;

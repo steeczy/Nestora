@@ -7,12 +7,6 @@ use App\Enums\StatusTransaksiPembayaran;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * Transaksi pembayaran satu tagihan (NST-009).
- *
- * Tanggal, nominal, metode, dan status transaksi ditentukan server melalui
- * PembayaranService, bukan dari input pengguna.
- */
 class Pembayaran extends Model
 {
     protected $table = 'pembayaran';
@@ -43,6 +37,7 @@ class Pembayaran extends Model
             'jumlah_bayar' => 'decimal:2',
             'metode' => MetodePembayaran::class,
             'status_transaksi' => StatusTransaksiPembayaran::class,
+            'snap_token_expires_at' => 'immutable_datetime',
         ];
     }
 

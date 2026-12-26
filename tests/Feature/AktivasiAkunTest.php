@@ -427,27 +427,27 @@ class AktivasiAkunTest extends TestCase
 
     // ---------------------------------------------------------------- tampilan
 
-    public function test_tombol_buat_akun_hanya_tampil_saat_belum_ada_akun(): void
+    public function test_akun_belum_terhubung_menampilkan_tombol_kirim_ulang(): void
     {
         $pemesanan = $this->buatPengajuan();
 
         $this->actingAs($this->pengelola())
             ->get(route('pengelola.pemesanan.show', $pemesanan))
             ->assertOk()
-            ->assertSee('Buat Akun')
-            ->assertDontSee('Kirim Ulang Email Aktivasi')
+            ->assertSee('Kirim Ulang Email Aktivasi')
+            ->assertDontSee('Buat Akun</button>', false)
             ->assertDontSee('Akun sudah aktif');
     }
 
-    public function test_tombol_buat_akun_tidak_tampil_untuk_pemesanan_belum_disetujui(): void
+    public function test_tombol_kirim_ulang_tidak_tampil_untuk_pemesanan_belum_disetujui(): void
     {
         $pemesanan = $this->buatPengajuan([], StatusPemesanan::Menunggu);
 
         $this->actingAs($this->pengelola())
             ->get(route('pengelola.pemesanan.show', $pemesanan))
             ->assertOk()
-            ->assertDontSee('Buat Akun')
-            ->assertDontSee('Kirim Ulang Email Aktivasi');
+            ->assertDontSee('Kirim Ulang Email Aktivasi')
+            ->assertDontSee('Akun Penghuni');
     }
 
     public function test_terbitkan_ulang_tampil_saat_akun_menunggu_aktivasi(): void

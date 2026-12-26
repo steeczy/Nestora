@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Enums\StatusKamar;
 use App\Models\Kamar;
+use App\Support\KontakWhatsapp;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 /**
@@ -25,13 +28,14 @@ class PublicController extends Controller
             'filterPeriode' => $request->input('periode'),
             'filterTipe' => $request->input('tipe'),
             'facilities' => $this->ringkasanFasilitas($kamarList),
+            'tautanWhatsapp' => KontakWhatsapp::tautan(),
         ]);
     }
 
     /**
      * Ambil daftar kamar kosong dengan filter periode dan tipe.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, Kamar>
+     * @return Collection<int, Kamar>
      */
     private function kamarTersedia(Request $request)
     {
@@ -107,6 +111,6 @@ class PublicController extends Controller
 
     private function kamarTableExists(): bool
     {
-        return \Illuminate\Support\Facades\Schema::hasTable('kamar');
+        return Schema::hasTable('kamar');
     }
 }

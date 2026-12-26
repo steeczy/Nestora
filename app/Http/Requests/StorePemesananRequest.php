@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\JenisSewa;
+use App\Support\Email;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -54,6 +55,22 @@ class StorePemesananRequest extends FormRequest
             'details.*.tgl_checkin' => ['required', 'date_format:Y-m-d'],
             'details.*.tgl_checkout' => ['required', 'date_format:Y-m-d'],
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function validated($key = null, $default = null)
+    {
+        $data = parent::validated($key, $default);
+
+        // Email disimpan dalam bentuk ternormalisasi agar pemeriksaan duplikat
+        // akun dan alamat penerima email aktivasi konsisten.
+        if (is_array($data) && isset($data['email_pemesan']) && is_string($data['email_pemesan'])) {
+            $data['email_pemesan'] = Email::normalisasi($data['email_pemesan']) ?? $data['email_pemesan'];
+        }
+
+        return $data;
     }
 
     /**

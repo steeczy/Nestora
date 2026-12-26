@@ -158,10 +158,10 @@ class AktivasiEmailTest extends TestCase
         $pemesanan = $this->buatPengajuan([], StatusPemesanan::Menunggu);
 
         $this->actingAs($this->pengelola())
-            ->post(route('pengelola.pemesanan.setujui', $pemesanan))
+            ->post(route('pengelola.pemesanan.tolak', $pemesanan), ['alasan_penolakan' => 'Kamar penuh.'])
             ->assertRedirect(route('pengelola.pemesanan.show', $pemesanan));
 
-        $this->assertSame(StatusPemesanan::Disetujui, $pemesanan->fresh()->status_pemesanan);
+        $this->assertSame(StatusPemesanan::Ditolak, $pemesanan->fresh()->status_pemesanan);
         $this->assertNull($pemesanan->fresh()->id_user);
         $this->assertDatabaseCount('aktivasi_akun', 0);
         Mail::assertNothingSent();
@@ -316,6 +316,9 @@ class AktivasiEmailTest extends TestCase
 
         $pemesanan = $this->buatPengajuan();
         $pengelola = $this->pengelola();
+
+        // Persetujuan membuat akun otomatis; buat-akun berikutnya menerbitkan ulang token.
+        $this->actingAs($pengelola)->post(route('pengelola.pemesanan.setujui', $pemesanan));
 
         for ($i = 0; $i < 5; $i++) {
             $this->actingAs($pengelola)

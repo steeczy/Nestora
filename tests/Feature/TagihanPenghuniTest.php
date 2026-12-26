@@ -18,6 +18,8 @@ use App\Models\Pemesanan;
 use App\Models\Tagihan;
 use App\Models\User;
 use App\Services\PembayaranService;
+use App\Services\MidtransSnapService;
+use App\Services\PembayaranOnlineService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -169,8 +171,8 @@ class TagihanPenghuniTest extends TestCase
             ->assertSee('08/12/2026')
             ->assertSee('20/12/2026')
             ->assertSee('1.500.000')
-            ->assertSee('Pembayaran online belum tersedia')
-            ->assertDontSee('/bayar');
+            ->assertSee('Bayar Online')
+            ->assertSee('bayar-online');
     }
 
     public function test_tagihan_milik_penghuni_lain_menghasilkan_404(): void
@@ -271,7 +273,7 @@ class TagihanPenghuniTest extends TestCase
             ->assertSee('500.000')
             ->assertSee('1.000.000')
             ->assertSee('Belum Dibayar')
-            ->assertSee('Pembayaran online belum tersedia');
+            ->assertSee('Bayar Online');
 
         app(PembayaranService::class)->catatTunai($tagihan, '2026-12-15', '1000000');
 
@@ -280,7 +282,7 @@ class TagihanPenghuniTest extends TestCase
             ->assertOk()
             ->assertSee('1.500.000')
             ->assertSee('Lunas')
-            ->assertDontSee('Pembayaran online belum tersedia');
+            ->assertDontSee('Bayar Online');
     }
 
     public function test_hanya_transaksi_berhasil_yang_dihitung(): void
@@ -394,5 +396,87 @@ class TagihanPenghuniTest extends TestCase
             ->assertOk();
 
         $this->assertSame(1, $halamanDua->viewData('daftar')->count());
+    }
+
+    public function test_penghuni_dapat_memulai_pembayaran_online(): void
+{
+    $penghuni = $this->penghuni('Penghuni Online');
+    $tagihan = $this->buatTagihan($penghuni);
+
+    $pembayaran = new Pembayaran();
+
+    config()->set('services.midtrans.client_key', 'client-key-uji');
+
+    $this->mock(PembayaranOnlineService::class)
+        ->shouldReceive('buatAtauGunakanPending')
+        ->once()
+        ->withArgs(fn (Tagihan $actual): bool => $actual->is($tagihan))
+        ->andReturn($pembayaran);
+
+    $this->mock(MidtransSnapService::class)
+        ->shouldReceive('buatToken')
+        ->once()
+        ->with($pembayaran)
+        ->andReturn('snap-token-uji');
+
+    $this->actingAs($penghuni)
+        ->post(route('penghuni.tagihan.bayar-online', $tagihan))
+        ->assertRedirect(route('penghuni.tagihan.show', $tagihan))
+        ->assertSessionHas('snap_token', 'snap-token-uji');
+    }
+
+    public function test_penghuni_tidak_dapat_memulai_pembayaran_tagihan_orang_lain(): void
+    {
+    $pemilik = $this->penghuni('Pemilik Tagihan');
+    $orangLain = $this->penghuni('Penghuni Lain');
+
+    $tagihan = $this->buatTagihan($pemilik);
+
+    $this->actingAs($orangLain)
+        ->post(route('penghuni.tagihan.bayar-online', $tagihan))
+        ->assertNotFound();
+    }
+
+    public function test_pembayaran_online_ditolak_jika_client_key_kosong(): void
+    {
+        $penghuni = $this->penghuni('Penghuni Tanpa Key');
+        $tagihan = $this->buatTagihan($penghuni);
+
+        config()->set('services.midtrans.client_key', null);
+
+    $this->actingAs($penghuni)
+        ->post(route('penghuni.tagihan.bayar-online', $tagihan))
+        ->assertRedirect(route('penghuni.tagihan.show', $tagihan))
+        ->assertSessionHas(
+            'error',
+            'Konfigurasi pembayaran online belum lengkap.'
+        );
+    }
+    public function test_kegagalan_gateway_menampilkan_pesan_umum(): void
+    {
+        $penghuni = $this->penghuni('Penghuni Gateway');
+        $tagihan = $this->buatTagihan($penghuni);
+        $pembayaran = new Pembayaran();
+
+        config()->set('services.midtrans.client_key', 'client-key-uji');
+
+        $this->mock(PembayaranOnlineService::class)
+            ->shouldReceive('buatAtauGunakanPending')
+            ->once()
+        ->andReturn($pembayaran);
+
+    $this->mock(MidtransSnapService::class)
+        ->shouldReceive('buatToken')
+        ->once()
+        ->with($pembayaran)
+        ->andThrow(new \RuntimeException('Simulasi gangguan gateway'));
+
+    $this->actingAs($penghuni)
+        ->post(route('penghuni.tagihan.bayar-online', $tagihan))
+        ->assertRedirect(route('penghuni.tagihan.show', $tagihan))
+        ->assertSessionHas(
+            'error',
+            'Pembayaran online belum dapat diproses. Silakan coba kembali.'
+        );
     }
 }

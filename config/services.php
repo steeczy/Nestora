@@ -35,4 +35,27 @@ return [
         ],
     ],
 
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'signature_secret_key' => env('MIDTRANS_SIGNATURE_SECRET_KEY'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
+    /*
+    | Nomor kontak bisnis publik (bukan credential). Satu sumber untuk footer
+    | dan WhatsApp: NESTORA_PENGELOLA_NO_HP. Kosongkan bila belum ada; semua
+    | komponen kontak publik tidak dirender sampai nomor valid.
+    */
+    'kontak' => [
+        'public_phone' => env('NESTORA_PENGELOLA_NO_HP'),
+    ],
+
+    'fonnte' => [
+        'enabled' => (bool) env('FONNTE_ENABLED', false),
+        'token' => env('FONNTE_TOKEN'),
+        'base_url' => env('FONNTE_BASE_URL', 'https://api.fonnte.com'),
+        'timeout' => (int) env('FONNTE_TIMEOUT', 10),
+    ],
+
 ];

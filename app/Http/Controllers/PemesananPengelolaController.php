@@ -6,19 +6,16 @@ use App\Enums\StatusKamar;
 use App\Enums\StatusPemesanan;
 use App\Enums\StatusSewa;
 use App\Http\Requests\TolakPemesananRequest;
-use App\Mail\AktivasiAkunMail;
 use App\Models\Kamar;
 use App\Models\Pemesanan;
-use App\Models\User;
 use App\Services\AktivasiAkunService;
 use App\Services\NotifikasiService;
 use App\Services\PemesananService;
+use App\Services\PendaftaranPenghuniService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 /**
@@ -29,6 +26,9 @@ use Illuminate\View\View;
  * FR-04h: disetujui → kamar Dipesan; ditolak → status kamar tidak berubah.
  * FR-04i: hasil keputusan disampaikan manual oleh Pengelola (tautan WhatsApp,
  * bukan pengiriman otomatis — integrasi API belum ada pada tahap ini).
+ *
+ * NST-005: persetujuan juga membuat akun penghuni otomatis dan mengirim email
+ * aktivasi setelah transaksi commit.
  */
 class PemesananPengelolaController extends Controller
 {
@@ -36,6 +36,7 @@ class PemesananPengelolaController extends Controller
         private readonly PemesananService $pemesananService,
         private readonly AktivasiAkunService $aktivasiAkunService,
         private readonly NotifikasiService $notifikasiService,
+        private readonly PendaftaranPenghuniService $pendaftaranPenghuniService,
     ) {}
 
     /**
@@ -76,43 +77,50 @@ class PemesananPengelolaController extends Controller
             'tautanWhatsapp' => $this->tautanWhatsapp($pemesanan),
             // Hasil pengiriman email aktivasi, hanya ditampilkan sekali setelah aksi.
             'emailAktivasi' => $request->session()->get('email_aktivasi'),
+            'peringatanAkun' => $request->session()->get('peringatan_akun'),
         ]);
     }
 
     /**
-     * Buat akun penghuni untuk pengajuan yang sudah disetujui (AD11).
+     * Kirim ulang tautan aktivasi untuk akun penghuni yang belum aktif (NST-005).
      *
-     * Bila akun sudah ada, aksi yang sama menerbitkan ulang token aktivasi
-     * tanpa membuat akun kedua. Email aktivasi dikirim setelah transaksi commit.
+     * Akun tidak dibuat ulang; hanya token yang diterbitkan ulang. Bila pengajuan
+     * disetujui tetapi akun belum ada (email sempat terpakai atau gagal), alur
+     * pendaftaran otomatis dicoba lagi.
      */
     public function buatAkun(Pemesanan $pemesanan): RedirectResponse
     {
-        try {
-            $pemesanan->loadMissing('user');
+        $pemesanan->loadMissing('user');
 
-            if ($pemesanan->id_user === null) {
-                $hasil = $this->aktivasiAkunService->buatAkunUntukPemesanan($pemesanan);
-                $user = $hasil['user'];
-                $token = $hasil['token'];
-                $pesan = "Akun penghuni untuk pengajuan #{$pemesanan->getKey()} dibuat.";
-            } else {
-                $user = $pemesanan->user;
-                $token = $this->aktivasiAkunService->terbitkanUlang($user);
-                $pesan = "Tautan aktivasi baru untuk pengajuan #{$pemesanan->getKey()} diterbitkan. "
-                    .'Tautan sebelumnya tidak berlaku lagi.';
-            }
+        // Endpoint ini hanya untuk pengajuan Disetujui; jangan bergantung pada
+        // kondisi tombol di Blade.
+        if ($pemesanan->status_pemesanan !== StatusPemesanan::Disetujui) {
+            return redirect()
+                ->route('pengelola.pemesanan.show', $pemesanan)
+                ->with('error', 'Tautan aktivasi hanya dapat dikirim untuk pengajuan yang sudah disetujui.');
+        }
+
+        if ($pemesanan->id_user === null) {
+            return $this->daftarkanAkunOtomatis($pemesanan);
+        }
+
+        try {
+            $token = $this->aktivasiAkunService->terbitkanUlang($pemesanan->user);
         } catch (DomainException $e) {
             return redirect()
                 ->route('pengelola.pemesanan.show', $pemesanan)
                 ->with('error', $e->getMessage());
         }
 
-        $email = $pemesanan->email_pemesan;
-        $terkirim = $this->kirimEmailAktivasi($pemesanan, $user, $token);
+        $email = $pemesanan->user->email;
+        $terkirim = $this->pendaftaranPenghuniService->kirimEmailAktivasi($pemesanan, $pemesanan->user, $token);
 
         $redirect = redirect()
             ->route('pengelola.pemesanan.show', $pemesanan)
             ->with('email_aktivasi', ['terkirim' => $terkirim, 'email' => $email]);
+
+        $pesan = "Tautan aktivasi baru untuk pengajuan #{$pemesanan->getKey()} diterbitkan. "
+            .'Tautan sebelumnya tidak berlaku lagi.';
 
         return $terkirim
             ? $redirect->with('status', $pesan." Email aktivasi dikirim ke {$email}.")
@@ -121,31 +129,38 @@ class PemesananPengelolaController extends Controller
     }
 
     /**
-     * Kirim email aktivasi secara sinkron setelah data akun tersimpan.
-     *
-     * Kegagalan SMTP tidak boleh membatalkan akun yang sudah dibuat, jadi
-     * exception ditangkap dan hanya id serta kelas exception yang dicatat.
+     * Jalankan pendaftaran otomatis lalu siapkan pesan untuk Pengelola.
      */
-    private function kirimEmailAktivasi(Pemesanan $pemesanan, User $user, string $token): bool
+    private function daftarkanAkunOtomatis(Pemesanan $pemesanan): RedirectResponse
     {
-        try {
-            Mail::to($pemesanan->email_pemesan)
-                ->send(new AktivasiAkunMail(
-                    $user,
-                    $token,
-                    AktivasiAkunService::MASA_BERLAKU_JAM,
-                ));
+        $hasil = $this->pendaftaranPenghuniService->daftarkanSetelahDisetujui($pemesanan);
 
-            return true;
-        } catch (\Throwable $e) {
-            Log::warning('Email aktivasi gagal dikirim.', [
-                'id_pemesanan' => $pemesanan->getKey(),
-                'id_user' => $user->getKey(),
-                'exception' => $e::class,
-            ]);
+        $redirect = redirect()->route('pengelola.pemesanan.show', $pemesanan);
 
-            return false;
+        if ($hasil['status'] === PendaftaranPenghuniService::STATUS_GAGAL) {
+            return $redirect->with('error', $hasil['pesan'] ?? 'Akun penghuni gagal dibuat otomatis.');
         }
+
+        if ($hasil['status'] === PendaftaranPenghuniService::STATUS_EMAIL_TERPAKAI) {
+            return $redirect->with('error', $hasil['pesan']);
+        }
+
+        if ($hasil['status'] === PendaftaranPenghuniService::STATUS_TERHUBUNG) {
+            return $redirect->with('status', 'Pengajuan ini sudah terhubung dengan akun penghuni.');
+        }
+
+        $email = $pemesanan->fresh()->user?->email ?? $pemesanan->email_pemesan;
+        $pesan = "Akun penghuni untuk pengajuan #{$pemesanan->getKey()} dibuat.";
+
+        $redirect = $redirect->with('email_aktivasi', [
+            'terkirim' => $hasil['email_terkirim'],
+            'email' => $email,
+        ]);
+
+        return $hasil['email_terkirim']
+            ? $redirect->with('status', $pesan." Email aktivasi dikirim ke {$email}.")
+            : $redirect->with('error', $pesan." Email aktivasi gagal dikirim ke {$email}. "
+                .'Gunakan tombol Kirim Ulang Email Aktivasi.');
     }
 
     /**
@@ -222,9 +237,29 @@ class PemesananPengelolaController extends Controller
                 ->with('error', 'Pengajuan tidak dapat disetujui: '.$e->getMessage());
         }
 
-        return redirect()
+        // Akun penghuni dibuat otomatis setelah persetujuan commit; kegagalan
+        // email hanya dilaporkan dan tidak membatalkan persetujuan.
+        $hasilAkun = $this->pendaftaranPenghuniService->daftarkanSetelahDisetujui($pemesanan->refresh());
+
+        $redirect = redirect()
             ->route('pengelola.pemesanan.show', $pemesanan)
             ->with('status', "Pengajuan #{$pemesanan->getKey()} disetujui. Kamar terkait kini berstatus Dipesan.");
+
+        return match ($hasilAkun['status']) {
+            PendaftaranPenghuniService::STATUS_DIBUAT => $redirect
+                ->with('email_aktivasi', [
+                    'terkirim' => $hasilAkun['email_terkirim'],
+                    'email' => $pemesanan->fresh()->user?->email ?? $pemesanan->email_pemesan,
+                ])
+                ->with('status_akun', $hasilAkun['email_terkirim']
+                    ? 'Akun penghuni dibuat dan email aktivasi dikirim.'
+                    : 'Akun penghuni dibuat, tetapi email aktivasi gagal dikirim. Gunakan tombol Kirim Ulang Email Aktivasi.'),
+            PendaftaranPenghuniService::STATUS_EMAIL_TERPAKAI => $redirect
+                ->with('peringatan_akun', 'Akun tidak dibuat otomatis: '.$hasilAkun['pesan']),
+            PendaftaranPenghuniService::STATUS_GAGAL => $redirect
+                ->with('peringatan_akun', $hasilAkun['pesan']),
+            default => $redirect,
+        };
     }
 
     /**

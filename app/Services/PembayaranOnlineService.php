@@ -80,6 +80,34 @@ class PembayaranOnlineService
     }
 
     /**
+ * Gunakan transaksi Pending yang sudah ada,
+ * atau buat transaksi baru jika belum ada.
+ */
+public function buatAtauGunakanPending(Tagihan $tagihan): Pembayaran
+{
+    try {
+        return $this->buatPending($tagihan);
+    } catch (DomainException $e) {
+        if ($e->getMessage() !== self::PESAN_TRANSAKSI_AKTIF) {
+            throw $e;
+        }
+
+        $pending = Pembayaran::query()
+            ->where('id_tagihan', $tagihan->getKey())
+            ->where('metode', MetodePembayaran::Online->value)
+            ->where('status_transaksi', StatusTransaksiPembayaran::Pending->value)
+            ->first();
+
+        if ($pending !== null) {
+            return $pending;
+        }
+
+        // Misalnya transaksi sudah masuk Perlu Ditinjau.
+        throw $e;
+    }
+}
+
+    /**
      * Apakah tagihan masih memiliki transaksi online berstatus aktif.
      */
     public function punyaTransaksiOnlineAktif(int $idTagihan): bool

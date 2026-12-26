@@ -214,11 +214,10 @@ class NotifikasiTest extends TestCase
         $pemesanan = $detail->pemesanan;
 
         $this->actingAs($pengelola)->post(route('pengelola.pemesanan.setujui', $pemesanan))->assertSessionHas('status');
-        $this->assertDatabaseCount('notifikasi', 0);
 
-        $this->actingAs($pengelola)
-            ->post(route('pengelola.pemesanan.buat-akun', $pemesanan))
-            ->assertSessionHas('status');
+        // Persetujuan kini membuat akun otomatis sehingga notifikasi hasil
+        // reservasi langsung terkirim; tidak ada tombol buat akun terpisah.
+        $this->assertDatabaseCount('notifikasi', 1);
 
         $userBaru = User::query()->where('email', 'calon@nestora.test')->firstOrFail();
         $notifikasi = Notifikasi::query()

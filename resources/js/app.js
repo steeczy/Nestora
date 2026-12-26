@@ -228,4 +228,165 @@ document.addEventListener('DOMContentLoaded', function () {
             observer.observe(closingMark);
         }
     }
+
+    // Teaser WhatsApp: muncul setelah pengunjung sedikit menggulir, bisa ditutup,
+    // dan tidak muncul lagi pada sesi ini setelah ditutup.
+    const waRoot = document.querySelector('[data-wa]');
+    const waTeaser = waRoot ? waRoot.querySelector('[data-wa-teaser]') : null;
+
+    if (waTeaser) {
+        const kunciTeaser = 'nestora-wa-teaser-ditutup';
+        let sudahDitutup = false;
+
+        try {
+            sudahDitutup = window.sessionStorage.getItem(kunciTeaser) === '1';
+        } catch (e) {
+            sudahDitutup = false;
+        }
+
+        const tampilkanTeaser = function () {
+            if (sudahDitutup || ! waTeaser.hidden) {
+                return;
+            }
+
+            waTeaser.hidden = false;
+            requestAnimationFrame(function () {
+                waTeaser.classList.add('is-visible');
+            });
+        };
+
+        if (! sudahDitutup) {
+            const picu = function () {
+                if (window.scrollY > 320) {
+                    tampilkanTeaser();
+                    window.removeEventListener('scroll', picu);
+                }
+            };
+
+            window.addEventListener('scroll', picu, { passive: true });
+            picu();
+        }
+
+        const tutup = waRoot.querySelector('[data-wa-close]');
+        if (tutup) {
+            tutup.addEventListener('click', function () {
+                sudahDitutup = true;
+                waTeaser.classList.remove('is-visible');
+                waTeaser.hidden = true;
+
+                try {
+                    window.sessionStorage.setItem(kunciTeaser, '1');
+                } catch (e) {
+                    // Mode privat bisa menolak sessionStorage; teaser tetap tertutup.
+                }
+            });
+        }
+
+        // Setelah ditutup, tombol WhatsApp membuka kembali teaser alih-alih
+        // langsung keluar dari halaman. Saat teaser masih terbuka, klik tetap
+        // membuka chat seperti biasa.
+        const bukaUlang = waRoot.querySelector('[data-wa-open]');
+        if (bukaUlang) {
+            bukaUlang.addEventListener('click', function (event) {
+                if (! sudahDitutup) {
+                    return;
+                }
+
+                event.preventDefault();
+                sudahDitutup = false;
+                waTeaser.hidden = false;
+
+                requestAnimationFrame(function () {
+                    waTeaser.classList.add('is-visible');
+                });
+
+                try {
+                    window.sessionStorage.removeItem(kunciTeaser);
+                } catch (e) {
+                    // Diabaikan; teaser tetap tampil pada halaman ini.
+                }
+            });
+        }
+    }
+
+    // ---- Landing page: scroll reveal, active nav, dan micro-interaction ----
+    if (! document.body.classList.contains('nestora-public')) {
+        return;
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const supportsObserver = 'IntersectionObserver' in window;
+
+    // Scroll reveal bertahap per section. Tanpa JS atau dengan reduced-motion,
+    // konten tetap tampil penuh karena kelas penanda tidak pernah ditambahkan.
+    const revealTargets = document.querySelectorAll('[data-reveal]');
+
+    if (revealTargets.length > 0 && supportsObserver && ! reducedMotion) {
+        document.body.classList.add('js-reveal-ready');
+
+        const revealObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (! entry.isIntersecting) {
+                    return;
+                }
+
+                entry.target.classList.add('is-revealed');
+                revealObserver.unobserve(entry.target);
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+
+        revealTargets.forEach(function (target, index) {
+            // Stagger kecil antar elemen bersaudara agar tidak terasa serentak.
+            const delay = Math.min(Number(target.dataset.revealDelay ?? index % 4) * 90, 360);
+            target.style.transitionDelay = delay + 'ms';
+            revealObserver.observe(target);
+        });
+    }
+
+    // Active navigation state mengikuti section yang sedang terlihat.
+    const navLinks = Array.prototype.slice.call(document.querySelectorAll('[data-nav-section]'));
+    const navSections = navLinks
+        .map(function (link) {
+            const id = link.dataset.navSection;
+            return id === 'beranda' ? null : document.getElementById(id);
+        })
+        .filter(Boolean);
+
+    if (navLinks.length > 0 && navSections.length > 0 && supportsObserver) {
+        const setActive = function (id) {
+            navLinks.forEach(function (link) {
+                const active = link.dataset.navSection === id;
+                link.classList.toggle('is-active', active);
+                if (active) {
+                    link.setAttribute('aria-current', 'true');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            });
+        };
+
+        const sectionObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    setActive(entry.target.id);
+                }
+            });
+        }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+
+        navSections.forEach(function (section) {
+            sectionObserver.observe(section);
+        });
+
+        // Kembali ke Beranda saat pengunjung di bagian paling atas.
+        window.addEventListener('scroll', function () {
+            if (window.scrollY < 120) {
+                setActive('beranda');
+            }
+        }, { passive: true });
+
+        // Tanpa ini, tautan Beranda tetap tanpa state aktif sampai scroll pertama.
+        if (window.scrollY < 120) {
+            setActive('beranda');
+        }
+    }
 });

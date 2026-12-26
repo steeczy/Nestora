@@ -28,7 +28,7 @@
                     <li class="app-notif-item {{ $item->sudah_dibaca ? '' : 'is-unread' }}">
                         <div>{{ $item->pesan }}</div>
                         <div class="app-text-caption">
-                            {{ $item->tgl_kirim->format('d/m/Y H:i') }}
+                            {{ $item->tglKirimWib()?->format('d/m/Y H:i') ?? '-' }}
                         </div>
                     </li>
                 @endforeach

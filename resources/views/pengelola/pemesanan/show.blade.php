@@ -220,15 +220,22 @@
             <div class="label-mono mb-3">Akun Penghuni</div>
 
             @if ($pemesanan->id_user === null)
+                @if ($peringatanAkun !== null)
+                    <div class="alert alert-warning py-2 px-3 mb-3" style="font-size:.8125rem">
+                        {{ $peringatanAkun }}
+                    </div>
+                @endif
+
                 <p class="text-secondary mb-3" style="font-size:.875rem">
-                    Belum ada akun untuk pengajuan ini. Saat tombol ditekan, sistem membuat akun berstatus
-                    Menunggu Aktivasi dan mengirim tautan aktivasi ke email pemesan ({{ $pemesanan->email_pemesan }}).
+                    Akun penghuni dibuat otomatis saat pengajuan disetujui, lalu tautan aktivasi dikirim ke
+                    email pemesan ({{ $pemesanan->email_pemesan }}). Jika akun belum terbentuk, tekan tombol
+                    di bawah untuk mencoba lagi — akun yang sudah ada tidak dibuat ulang.
                 </p>
 
                 <div class="d-flex flex-wrap gap-2">
                     <form method="POST" action="{{ route('pengelola.pemesanan.buat-akun', $pemesanan) }}">
                         @csrf
-                        <button type="submit" class="btn btn-nestora">Buat Akun</button>
+                        <button type="submit" class="btn btn-outline-nestora">Kirim Ulang Email Aktivasi</button>
                     </form>
                 </div>
             @else
@@ -243,13 +250,16 @@
                 @if ($emailAktivasi !== null)
                     @if ($emailAktivasi['terkirim'])
                         <div class="alert alert-success py-2 px-3 mb-3" style="font-size:.8125rem">
-                            Email aktivasi berhasil dikirim ke <strong>{{ $emailAktivasi['email'] }}</strong>.
+                            Email aktivasi telah diserahkan ke server email untuk
+                            <strong>{{ $emailAktivasi['email'] }}</strong>.
                             Tautan berlaku 72 jam dan hanya dapat digunakan satu kali.
+                            Bila belum tampak di Inbox, periksa folder Spam atau Promosi.
                         </div>
                     @else
                         <div class="alert alert-danger py-2 px-3 mb-3" style="font-size:.8125rem">
-                            Email aktivasi gagal dikirim ke <strong>{{ $emailAktivasi['email'] }}</strong>.
-                            Akun sudah tersimpan dengan status Menunggu Aktivasi. Silakan coba kirim ulang di bawah.
+                            Server email menolak pengiriman ke <strong>{{ $emailAktivasi['email'] }}</strong>.
+                            Akun sudah tersimpan dengan status Menunggu Aktivasi. Periksa konfigurasi SMTP,
+                            lalu kirim ulang tautan aktivasi di bawah.
                         </div>
                     @endif
                 @endif

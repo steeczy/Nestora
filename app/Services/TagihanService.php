@@ -33,9 +33,7 @@ class TagihanService
      */
     public function buatTagihanPeriodeIni(?CarbonImmutable $tanggalAcuan = null): array
     {
-        $hariIni = ($tanggalAcuan ?? CarbonImmutable::now(PemesananService::ZONA_WAKTU))
-            ->setTimezone(PemesananService::ZONA_WAKTU)
-            ->startOfDay();
+        $hariIni = $this->normalisasiTanggal($tanggalAcuan);
 
         $daftarId = DetailPemesanan::query()
             ->where('status_sewa', StatusSewa::Aktif)
@@ -60,6 +58,23 @@ class TagihanService
             'dibuat' => $dibuat,
             'dilewati' => $dilewati,
         ];
+    }
+
+    /**
+     * Buat tagihan periode berjalan untuk satu detail pemesanan.
+     *
+     * @return string|null 'dibuat', 'dilewati', atau null bila tidak memenuhi syarat
+     */
+    public function buatTagihanUntukDetail(DetailPemesanan $detail, ?CarbonImmutable $tanggalAcuan = null): ?string
+    {
+        return $this->prosesSatuDetail((int) $detail->getKey(), $this->normalisasiTanggal($tanggalAcuan));
+    }
+
+    private function normalisasiTanggal(?CarbonImmutable $tanggalAcuan): CarbonImmutable
+    {
+        return ($tanggalAcuan ?? CarbonImmutable::now(PemesananService::ZONA_WAKTU))
+            ->setTimezone(PemesananService::ZONA_WAKTU)
+            ->startOfDay();
     }
 
     /**

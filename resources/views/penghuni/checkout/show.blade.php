@@ -81,7 +81,7 @@
                         <dd class="col-6 mb-2">{{ $detail->tgl_pengajuan_checkout?->format('d/m/Y') ?? '-' }}</dd>
 
                         <dt class="col-6 text-secondary fw-normal mb-0">Tanggal Verifikasi</dt>
-                        <dd class="col-6 mb-0">{{ $detail->tgl_verifikasi_checkout?->format('d/m/Y H:i') ?? '-' }}</dd>
+                        <dd class="col-6 mb-0">{{ $detail->tglVerifikasiCheckoutWib()?->format('d/m/Y H:i') ?? '-' }}</dd>
                     </dl>
                 @endif
 
@@ -143,7 +143,7 @@
                     <li class="app-notif-item {{ $item->sudah_dibaca ? '' : 'is-unread' }}">
                         <div>{{ $item->pesan }}</div>
                         <div class="app-text-caption">
-                            {{ $item->tgl_kirim->format('d/m/Y H:i') }}
+                            {{ $item->tglKirimWib()?->format('d/m/Y H:i') ?? '-' }}
                         </div>
                     </li>
                 @endforeach

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Waktu;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -52,6 +54,11 @@ class Notifikasi extends Model
         return $this->belongsTo(Tagihan::class, 'id_tagihan', 'id_tagihan');
     }
 
+    public function tglKirimWib(): ?CarbonImmutable
+    {
+        return Waktu::keWib($this->tgl_kirim);
+    }
+
     public function labelJenis(): string
     {
         return match ($this->jenis) {
@@ -65,6 +72,9 @@ class Notifikasi extends Model
             'hasil_checkout_disetujui' => 'Check-out Disetujui',
             'hasil_checkout_ditolak' => 'Check-out Ditolak',
             'tagihan_dibuat' => 'Tagihan Baru',
+            'pengingat_tagihan_h3' => 'Pengingat Tagihan H-3',
+            'pengingat_tagihan_h1' => 'Pengingat Tagihan H-1',
+            'tagihan_terlambat' => 'Tagihan Terlambat',
             'pembayaran_diterima' => 'Pembayaran Diterima',
             default => 'Notifikasi',
         };

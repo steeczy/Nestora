@@ -277,7 +277,7 @@ class PemesananPengelolaTest extends TestCase
         $this->assertNull($segar->alasan_penolakan);
     }
 
-    public function test_id_user_tetap_null_setelah_disetujui(): void
+    public function test_persetujuan_membuat_akun_penghuni_otomatis(): void
     {
         $kamar = $this->buatKamar();
         $pemesanan = $this->buatPengajuan([['id_kamar' => $kamar->getKey()]]);
@@ -285,7 +285,11 @@ class PemesananPengelolaTest extends TestCase
         $this->actingAs($this->pengelola())
             ->post(route('pengelola.pemesanan.setujui', $pemesanan));
 
-        $this->assertNull($pemesanan->fresh()->id_user);
+        $segar = $pemesanan->fresh();
+        $this->assertNotNull($segar->id_user);
+        $this->assertSame(Role::Penghuni, $segar->user->role);
+        $this->assertSame(StatusUser::MenungguAktivasi, $segar->user->status);
+        $this->assertDatabaseCount('aktivasi_akun', 1);
     }
 
     public function test_pengajuan_disetujui_tidak_dapat_diputuskan_ulang(): void

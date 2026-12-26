@@ -53,11 +53,9 @@ class PublicLandingTest extends TestCase
         $this->assertStringContainsString('public-steps', $html);
         $this->assertStringContainsString('public-faq', $html);
         $this->assertStringContainsString('public-footer', $html);
-        $this->assertStringContainsString('M36.2 18.2V10.8', $html);
-        $this->assertStringContainsString('M18.2 35.5V25', $html);
-        $this->assertStringContainsString('public-closing-mark', $html);
-        $this->assertSame(3, substr_count($html, 'pathLength="1"'));
-        $this->assertStringContainsString('public-brand-stroke', $html);
+        // Logo dekoratif besar di footer sengaja dihapus; brand tetap ada di navbar.
+        $this->assertStringNotContainsString('public-closing-mark', $html);
+        $this->assertStringNotContainsString('Ilustrasi foto bersifat placeholder', $html);
         $this->assertStringContainsString('NESTORA', $html);
         $this->assertStringContainsString('Belum ada kamar tersedia.', $html);
 

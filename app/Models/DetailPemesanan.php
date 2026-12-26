@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\JenisSewa;
 use App\Enums\StatusPengajuan;
 use App\Enums\StatusSewa;
+use App\Support\Waktu;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -71,5 +73,15 @@ class DetailPemesanan extends Model
             'id_detail',
             'id_detail'
         );
+    }
+
+    public function tglVerifikasiCheckinWib(): ?CarbonImmutable
+    {
+        return Waktu::keWib($this->tgl_verifikasi_checkin);
+    }
+
+    public function tglVerifikasiCheckoutWib(): ?CarbonImmutable
+    {
+        return Waktu::keWib($this->tgl_verifikasi_checkout);
     }
 }

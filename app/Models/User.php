@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'no_hp', 'role', 'status'])]
+#[Fillable(['name', 'email', 'password', 'no_hp', 'role', 'status', 'persetujuan_whatsapp', 'persetujuan_whatsapp_at', 'persetujuan_whatsapp_dicabut_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -32,7 +32,15 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'status' => StatusUser::class,
+            'persetujuan_whatsapp' => 'boolean',
+            'persetujuan_whatsapp_at' => 'datetime',
+            'persetujuan_whatsapp_dicabut_at' => 'datetime',
         ];
+    }
+
+    public function pengirimanWhatsapp(): HasMany
+    {
+        return $this->hasMany(PengirimanWhatsapp::class, 'id_user', 'id');
     }
 
     public function isPengelola(): bool

@@ -12,7 +12,8 @@ use Illuminate\Queue\SerializesModels;
 /**
  * Email tautan aktivasi akun penghuni (NST-005).
  *
- * Dibuat saat Pengelola menekan Buat Akun dan dikirim secara sinkron setelah
+ * Dibuat saat akun penghuni dibuat (otomatis setelah persetujuan reservasi
+ * atau dikirim ulang oleh Pengelola) dan dikirim secara sinkron setelah
  * transaksi pembuatan akun commit. Email tidak pernah memuat kata sandi.
  */
 class AktivasiAkunMail extends Mailable

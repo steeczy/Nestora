@@ -25,7 +25,7 @@
             <div class="row g-4">
                 @foreach ($kamarList as $kamar)
                     <div class="col-12 col-md-6 col-lg-4">
-                        <article class="public-room-card h-100 rounded-4 overflow-hidden shadow-sm bg-white">
+                        <article class="public-room-card h-100 rounded-4 overflow-hidden shadow-sm bg-white" data-reveal>
                             <div class="public-room-img position-relative">
                                 <img src="{{ asset('images/room-placeholder.jpg') }}" alt="Ilustrasi kamar {{ $kamar->no_kamar }} (placeholder)" class="w-100 h-100 object-fit-cover" loading="lazy">
                                 <span class="public-room-badge position-absolute top-0 start-0 m-3">Tersedia</span>

@@ -28,7 +28,7 @@
                     <li class="app-notif-item {{ $item->sudah_dibaca ? '' : 'is-unread' }}">
                         <div>{{ $item->pesan }}</div>
                         <div class="app-text-caption">
-                            {{ $item->tgl_kirim->format('d/m/Y H:i') }}
+                            {{ $item->tglKirimWib()?->format('d/m/Y H:i') ?? '-' }}
                         </div>
                     </li>
                 @endforeach
@@ -48,7 +48,7 @@
         </div>
     </div>
 @else
-    <div class="card">
+    <div class="card d-none d-lg-block">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead class="bg-light">
@@ -90,6 +90,39 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    {{-- Mobile/tablet: kartu check-out vertikal --}}
+    <div class="app-mobile-list d-lg-none">
+        @foreach ($daftar as $item)
+            <article class="app-mobile-card">
+                <div class="app-mobile-card-head">
+                    <div>
+                        <h2 class="app-mobile-card-title">{{ $item->pemesanan->nama_pemesan }}</h2>
+                        <div class="app-mobile-card-sub">Kamar {{ $item->kamar->no_kamar }} &middot; {{ $item->kamar->tipe }}</div>
+                        <div class="app-mobile-card-sub">{{ $item->pemesanan->no_hp_pemesan }}</div>
+                    </div>
+                    <x-badge-status :status="$item->status_pengajuan_checkout" />
+                </div>
+
+                <dl class="app-kv-list">
+                    <div class="app-kv-row">
+                        <dt>Check-in</dt>
+                        <dd>{{ $item->tgl_checkin->format('d/m/Y') }}</dd>
+                    </div>
+                    <div class="app-kv-row">
+                        <dt>Check-out</dt>
+                        <dd>{{ $item->tgl_checkout->format('d/m/Y') }}</dd>
+                    </div>
+                    <div class="app-kv-row">
+                        <dt>Diajukan</dt>
+                        <dd>{{ $item->tgl_pengajuan_checkout?->format('d/m/Y') ?? '-' }}</dd>
+                    </div>
+                </dl>
+
+                <a href="{{ route('pengelola.checkout.show', $item) }}" class="btn btn-outline-nestora app-mobile-btn">Detail</a>
+            </article>
+        @endforeach
     </div>
 @endif
 @endsection

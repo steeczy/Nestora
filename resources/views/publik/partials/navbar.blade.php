@@ -12,10 +12,12 @@
             </button>
 
             <div id="publicNavMenu" class="public-nav-menu d-none d-lg-flex align-items-center justify-content-lg-center">
-                <a class="public-nav-link" href="{{ route('beranda') }}">Beranda</a>
-                <a class="public-nav-link" href="#kamar">Kamar</a>
-                <a class="public-nav-link" href="#tentang">Tentang</a>
-                <a class="public-nav-link" href="#kontak">Kontak</a>
+                <a class="public-nav-link" href="{{ route('beranda') }}" data-nav-section="beranda">Beranda</a>
+                <a class="public-nav-link" href="#tentang" data-nav-section="tentang">Tentang</a>
+                <a class="public-nav-link" href="#kamar" data-nav-section="kamar">Kamar</a>
+                <a class="public-nav-link" href="#fasilitas" data-nav-section="fasilitas">Fasilitas</a>
+                <a class="public-nav-link" href="#lokasi" data-nav-section="lokasi">Lokasi</a>
+                <a class="public-nav-link" href="#faq" data-nav-section="faq">FAQ</a>
                 <x-tombol-akses class="btn btn-public-outline btn-sm rounded-pill px-4 public-nav-login-mobile d-lg-none" />
             </div>
 

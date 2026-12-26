@@ -61,6 +61,15 @@ class Tagihan extends Model
         );
     }
 
+    public function pengirimanWhatsapp(): HasMany
+    {
+        return $this->hasMany(
+            PengirimanWhatsapp::class,
+            'id_tagihan',
+            'id_tagihan'
+        );
+    }
+
     /**
      * Total pembayaran berhasil. Memakai atribut hasil withSum() bila sudah
      * dimuat agar daftar tagihan tidak memicu query N+1.

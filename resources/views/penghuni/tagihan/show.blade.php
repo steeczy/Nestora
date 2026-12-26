@@ -99,9 +99,97 @@
     <div class="card card-elevated mt-3 mt-lg-4">
         <div class="card-body app-card-body">
             <div class="label-mono mb-2">Pembayaran Online</div>
-            <div class="alert alert-light border mb-0 py-3 px-3 text-secondary app-text-meta">
-                Pembayaran online belum tersedia. Silakan hubungi Pengelola Kost untuk informasi pembayaran.
-            </div>
+
+            @if (session()->has('snap_token'))
+                <div class="alert alert-info">
+                    Transaksi pembayaran sudah disiapkan.
+                    Klik tombol di bawah untuk membuka halaman pembayaran Midtrans.
+                </div>
+
+                <button
+                    type="button"
+                    id="btn-buka-snap"
+                    class="btn btn-primary"
+                >
+                    Lanjutkan Pembayaran
+                </button>
+
+                <div
+                    id="midtrans-result"
+                    class="mt-3 app-text-meta"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+                @php
+                    $snapUrl = config('services.midtrans.is_production')
+                        ? 'https://app.midtrans.com/snap/snap.js'
+                        : 'https://app.sandbox.midtrans.com/snap/snap.js';
+                @endphp
+
+                <script
+                    src="{{ $snapUrl }}"
+                    data-client-key="{{ config('services.midtrans.client_key') }}">
+                </script>
+
+                <script>
+                    document.getElementById('btn-buka-snap')
+                        .addEventListener('click', function () {
+                            const button = this;
+                            const result = document.getElementById('midtrans-result');
+                            const snapToken = @json(session('snap_token'));
+
+                            if (!window.snap) {
+                                result.textContent =
+                                    'Layanan pembayaran gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.';
+                                return;
+                            }
+
+                            button.disabled = true;
+
+                            window.snap.pay(snapToken, {
+                                onSuccess: function () {
+                                    result.textContent =
+                                        'Pembayaran diterima oleh Midtrans. Status tagihan akan diperbarui setelah notifikasi server diproses.';
+                                },
+
+                                onPending: function () {
+                                    result.textContent =
+                                        'Pembayaran masih menunggu penyelesaian. Silakan periksa kembali status tagihan.';
+                                    button.disabled = false;
+                                },
+
+                                onError: function () {
+                                    result.textContent =
+                                        'Terjadi kendala saat memproses pembayaran. Silakan coba kembali.';
+                                    button.disabled = false;
+                                },
+
+                                onClose: function () {
+                                    result.textContent =
+                                        'Jendela pembayaran ditutup. Transaksi belum tentu gagal. Periksa status sebelum mencoba kembali.';
+                                    button.disabled = false;
+                                }
+                            });
+                        });
+                </script>
+            @else
+                <p class="text-secondary app-text-meta mb-3">
+                    Silakan lanjutkan pembayaran melalui metode pembayaran
+                    yang tersedia di Midtrans.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ route('penghuni.tagihan.bayar-online', $tagihan) }}"
+                >
+                    @csrf
+
+                    <button type="submit" class="btn btn-primary">
+                        Bayar Online
+                    </button>
+                </form>
+            @endif
         </div>
     </div>
 @endif

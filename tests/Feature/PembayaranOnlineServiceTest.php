@@ -416,4 +416,25 @@ class PembayaranOnlineServiceTest extends TestCase
         $this->assertSame(StatusTransaksiPembayaran::Gagal, $gagal->fresh()->status_transaksi);
         $this->assertNull($gagal->fresh()->tgl_bayar);
     }
+    public function test_transaksi_pending_yang_sudah_ada_digunakan_kembali(): void
+{
+    $tagihan = $this->buatTagihan('1000000.00');
+
+    $service = app(PembayaranOnlineService::class);
+
+    $pertama = $service->buatPending($tagihan);
+    $kedua = $service->buatAtauGunakanPending($tagihan);
+
+    $this->assertSame(
+        $pertama->getKey(),
+        $kedua->getKey()
+    );
+
+    $this->assertSame(
+        1,
+        Pembayaran::query()
+            ->where('id_tagihan', $tagihan->getKey())
+            ->count()
+    );
+}
 }
