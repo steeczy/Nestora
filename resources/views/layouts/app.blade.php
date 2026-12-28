@@ -100,6 +100,10 @@
                             @endif
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.pengaturan.*') ? 'active' : '' }}"
+                           href="{{ route('penghuni.pengaturan.index') }}">Pengaturan</a>
+                    </li>
                 @endif
             </ul>
         </nav>
@@ -203,6 +207,10 @@
                                     </span>
                                 @endif
                             </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 {{ request()->routeIs('penghuni.pengaturan.*') ? 'active' : '' }}"
+                               href="{{ route('penghuni.pengaturan.index') }}">Pengaturan</a>
                         </li>
                     @endif
                 </ul>

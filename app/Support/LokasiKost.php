@@ -74,11 +74,22 @@ class LokasiKost
      */
     public static function peta(): ?string
     {
+        $tautan = self::teks(config('nestora.lokasi.tautan_maps'));
+
+        if ($tautan !== null) {
+            return $tautan;
+        }
+
         $latitude = self::teks(config('nestora.lokasi.latitude'));
         $longitude = self::teks(config('nestora.lokasi.longitude'));
 
         if ($latitude === null || $longitude === null) {
-            return null;
+            $kueri = self::kueri();
+
+            return $kueri === null ? null : 'https://www.google.com/maps/search/?'.http_build_query([
+                'api' => 1,
+                'query' => $kueri,
+            ]);
         }
 
         return 'https://www.google.com/maps/search/?'.http_build_query([

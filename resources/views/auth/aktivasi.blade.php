@@ -14,7 +14,7 @@
     </header>
 
     <main class="flex-grow-1 d-flex align-items-center justify-content-center px-3">
-        <div class="w-100 py-5" style="max-width:26rem">
+        <div class="w-100 py-5" style="max-width:30rem">
             <div class="card shadow-sm">
                 <div class="card-body p-4">
                     @if ($token === null)
@@ -56,6 +56,39 @@
                                 <label for="password_confirmation" class="label-mono d-block mb-1">Ulangi kata sandi</label>
                                 <input id="password_confirmation" name="password_confirmation" type="password"
                                        class="form-control" autocomplete="new-password" required>
+                            </div>
+
+                            <div class="border-top pt-3 mb-4">
+                                <h2 class="h6 fw-semibold mb-1">Pengingat Tagihan WhatsApp</h2>
+                                <p class="text-secondary mb-2" style="font-size:.8125rem">
+                                    Terima pengingat pembayaran tagihan kost secara otomatis melalui WhatsApp dari Nestora.
+                                </p>
+
+                                @if (! $nomorWhatsappValid)
+                                    <div class="alert alert-info py-2 mb-2" role="status" style="font-size:.8125rem">
+                                        Nomor WhatsApp pada akun Anda belum terdaftar atau belum valid. Anda tetap dapat
+                                        mengaktifkan persetujuan ini, namun pengingat hanya dikirim ke nomor yang valid.
+                                    </div>
+                                @endif
+
+                                <div class="form-check mb-2">
+                                    <input id="persetujuan_whatsapp" name="persetujuan_whatsapp" type="checkbox" value="1"
+                                           class="form-check-input @error('persetujuan_whatsapp') is-invalid @enderror">
+                                    <label for="persetujuan_whatsapp" class="form-check-label" style="font-size:.8125rem">
+                                        Saya bersedia menerima pengingat pembayaran tagihan dari Nestora melalui WhatsApp ke
+                                        nomor yang terdaftar. Pengingat dikirim 3 hari sebelum jatuh tempo, 1 hari sebelum
+                                        jatuh tempo, dan ketika tagihan terlambat selama belum lunas.
+                                    </label>
+                                    @error('persetujuan_whatsapp')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <p class="text-secondary mb-0" style="font-size:.75rem">
+                                    Persetujuan ini bersifat opsional. Pesan hanya berisi informasi pengingat tagihan dan
+                                    tautan halaman tagihan, bukan promosi. Kamu dapat mencabut persetujuan kapan saja melalui
+                                    menu Pengaturan. Tidak memberikan persetujuan tidak memengaruhi aktivasi akun maupun
+                                    layanan kost.
+                                </p>
                             </div>
 
                             <button type="submit" class="btn btn-nestora w-100">Aktifkan Akun</button>

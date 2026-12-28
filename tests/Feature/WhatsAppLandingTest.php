@@ -109,8 +109,11 @@ class WhatsAppLandingTest extends TestCase
         $response->assertSee('id="lokasi"', false);
         $response->assertSee('Temukan Lokasi Nestora');
         $response->assertSee('Kost Putri Aditya');
-        $response->assertSee('Madubronto III', false);
-        $response->assertSee('Surakarta', false);
+        $response->assertSee('Prawiro Kuat', false);
+        $response->assertSee('Condongcatur', false);
+        $response->assertSee('Sleman', false);
+        $response->assertDontSee('Madubronto', false);
+        $response->assertDontSee('Surakarta', false);
         $response->assertSee('Lihat Rute di Google Maps');
         $response->assertSee('output=embed', false);
         $response->assertSee('rel="noopener noreferrer"', false);
@@ -129,9 +132,15 @@ class WhatsAppLandingTest extends TestCase
 
         $this->assertStringStartsWith('https://maps.google.com/maps?q=', $embed);
         $this->assertStringContainsString('output=embed', $embed);
-        $this->assertStringContainsString('Madubronto+III', $embed);
+        $this->assertStringContainsString('Prawiro+Kuat', $embed);
+        $this->assertStringNotContainsString('Madubronto', $embed);
 
-        $this->assertSame('https://www.google.com/maps/dir/?api=1&destination=-7.5645016%2C110.7915608', $rute);
+        $this->assertStringStartsWith('https://www.google.com/maps/dir/?api=1&destination=', $rute);
+        $this->assertStringNotContainsString('-7.5645016', urldecode((string) $rute));
+
+        $peta = (string) LokasiKost::peta();
+        $this->assertStringStartsWith('https://maps.google.com/maps?', $peta);
+        $this->assertStringContainsString('ftid=0x2e7a59ef052c69a7:0x11d97a3ef353ce67', $peta);
 
         config(['nestora.lokasi.alamat' => null]);
         $this->assertNull(LokasiKost::embed());
@@ -165,7 +174,7 @@ class WhatsAppLandingTest extends TestCase
         $response->assertDontSee('href="tel:', false);
         $response->assertDontSee('wa.me/', false);
         $response->assertSee('Kontak');
-        $response->assertSee('Madubronto III', false);
+        $response->assertSee('Prawiro Kuat', false);
         $response->assertSee('All rights reserved');
     }
 

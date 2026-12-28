@@ -193,7 +193,7 @@ class AktivasiAkunService
      * validasi dan perubahan terjadi setelah kedua baris terkunci. Urutan lock
      * seragam dengan terbitkanUlang(): User dahulu, baru AktivasiAkun.
      */
-    public function aktifkan(string $tokenMentah, string $password): User
+    public function aktifkan(string $tokenMentah, string $password, bool $setujuWhatsapp = false): User
     {
         $tokenHash = $this->hashToken($tokenMentah);
 
@@ -205,7 +205,7 @@ class AktivasiAkunService
             throw new DomainException('Tautan aktivasi tidak valid.');
         }
 
-        return DB::transaction(function () use ($tokenHash, $idUser, $password): User {
+        return DB::transaction(function () use ($tokenHash, $idUser, $password, $setujuWhatsapp): User {
             $user = User::query()
                 ->whereKey($idUser)
                 ->lockForUpdate()
@@ -240,6 +240,14 @@ class AktivasiAkunService
 
             $user->password = $password;
             $user->status = StatusUser::Aktif;
+
+            // Persetujuan WhatsApp opsional, tidak menghalangi aktivasi.
+            // Persetujuan lama yang sudah aktif dipertahankan.
+            if ($setujuWhatsapp && ! $user->persetujuan_whatsapp) {
+                $user->persetujuan_whatsapp = true;
+                $user->persetujuan_whatsapp_at = now('UTC');
+            }
+
             $user->save();
 
             $aktivasi->used_at = now();

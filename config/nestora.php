@@ -16,17 +16,20 @@ return [
      *
      * KGMID (/g/...) bukan Place ID dan tidak dapat di-resolve oleh embed Maps,
      * sehingga peta memakai query alamat lengkap yang sudah dikonfirmasi.
-     * Tombol rute memakai koordinat hasil resolve query tersebut, yang telah
-     * diperiksa lewat reverse geocoding: Sondakan, Surakarta.
+     * Koordinat tidak di-hardcode; tautan peta memakai tautan lokasi resmi.
      */
     'lokasi' => [
         'nama' => env('NESTORA_LOKASI_NAMA', 'Kost Putri Aditya'),
         'alamat' => env(
             'NESTORA_LOKASI_ALAMAT',
-            'Jl. Madubronto III, Sondakan, Kec. Laweyan, Kota Surakarta, Jawa Tengah 57147'
+            'Jl. Prawiro Kuat, Ngringin, Condongcatur, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281'
         ),
-        'latitude' => env('NESTORA_LOKASI_LATITUDE', '-7.5645016'),
-        'longitude' => env('NESTORA_LOKASI_LONGITUDE', '110.7915608'),
+        'latitude' => env('NESTORA_LOKASI_LATITUDE'),
+        'longitude' => env('NESTORA_LOKASI_LONGITUDE'),
+        'tautan_maps' => env(
+            'NESTORA_LOKASI_MAPS_URL',
+            'https://maps.google.com/maps?cs=1&hl=id&sca_esv=6d7ae90fd21a292f&client=safari&hs=7aYW&mstk=AUtExfBra9cuogM57MJjh_rBILzSUO4F9mT8MZturAF2e7pVM4HamoiWcQRN8YdIWm9RvjufJXUJo1J0HqgLAsrUPmx5vsvkY1FrjMgEtn8Wzpc4Ml5bZdFUOygyGi-g_CYyEeZgt-LDzDll7479vZkfTtjYdjY5sbU&pvq=Cg0vZy8xMXJxNGczbXBtEhwQARoHCOsPEAEYAyAAKAEwAjgKkAEBoAEAqAEBSiJrb3N0IHB1dHJpIGFkaXR5YSBLYWJ1cGF0ZW4gU2xlbWFugAEBkAEB&fvr=1&vet=10CAAQoqAOahcKEwio4qTs6POYAxUAAAAAHQAAAAAQCA..i&um=1&ie=UTF-8&fb=1&gl=id&sa=X&ftid=0x2e7a59ef052c69a7:0x11d97a3ef353ce67'
+        ),
     ],
 
     'pengelola' => [

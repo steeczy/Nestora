@@ -24,7 +24,7 @@
     <div class="card-body">
         <h2 class="h5 fw-semibold mb-2">Pengingat Tagihan WhatsApp</h2>
         <p class="app-text-meta text-secondary mb-3">
-            Jika disetujui, Nestora akan mengirimkan pengingat tagihan (H-3, H-1, dan saat terlambat)
+            Jika disetujui, Nestora akan mengirim pengingat tagihan (H-3, H-1, dan saat terlambat)
             ke nomor WhatsApp akun Anda yang berisi tautan halaman tagihan.
         </p>
 
@@ -35,6 +35,20 @@
             @else
                 <span class="badge rounded-pill badge-soft-beige">Tidak Aktif</span>
             @endif
+        </p>
+
+        <div class="alert {{ $user->persetujuan_whatsapp ? 'alert-success' : 'alert-light border' }} py-2 mb-3" role="status">
+            @if ($user->persetujuan_whatsapp)
+                Pengingat WhatsApp aktif. Nestora akan mengirim pengingat tagihan secara otomatis sesuai jadwal selama tagihan belum lunas.
+            @else
+                Pengingat WhatsApp belum aktif. Kamu belum menerima pengingat otomatis melalui WhatsApp.
+            @endif
+        </div>
+
+        <p class="app-text-meta text-secondary mb-3">
+            Pengingat dikirim otomatis oleh sistem 3 hari sebelum jatuh tempo, 1 hari sebelum jatuh tempo,
+            dan ketika tagihan terlambat selama belum lunas. Kamu tidak perlu meminta pengingat setiap kali
+            jatuh tempo, dan dapat mencabut persetujuan kapan saja.
         </p>
 
         <form method="POST" action="{{ route('penghuni.pengaturan.whatsapp') }}">

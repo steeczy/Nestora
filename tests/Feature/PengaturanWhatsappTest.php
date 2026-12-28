@@ -35,7 +35,8 @@ class PengaturanWhatsappTest extends TestCase
         $this->actingAs($user)
             ->get(route('penghuni.pengaturan.index'))
             ->assertOk()
-            ->assertSee('Pengingat Tagihan WhatsApp');
+            ->assertSee('Pengingat Tagihan WhatsApp')
+            ->assertSee('Pengingat WhatsApp belum aktif.');
 
         $this->actingAs($user)
             ->post(route('penghuni.pengaturan.whatsapp'), ['aksi' => 'setuju'])
@@ -44,6 +45,10 @@ class PengaturanWhatsappTest extends TestCase
         $user->refresh();
         $this->assertTrue($user->persetujuan_whatsapp);
         $this->assertNotNull($user->persetujuan_whatsapp_at);
+
+        $this->actingAs($user)
+            ->get(route('penghuni.pengaturan.index'))
+            ->assertSee('Pengingat WhatsApp aktif.');
 
         $this->actingAs($user)
             ->post(route('penghuni.pengaturan.whatsapp'), ['aksi' => 'cabut'])
@@ -83,5 +88,27 @@ class PengaturanWhatsappTest extends TestCase
         $this->actingAs($pengelola)
             ->post(route('penghuni.pengaturan.whatsapp'), ['aksi' => 'setuju'])
             ->assertForbidden();
+    }
+
+    public function test_menu_pengaturan_tampil_di_sidebar_penghuni_dan_tidak_di_pengelola(): void
+    {
+        $penghuni = $this->penghuni();
+        $pengelola = User::factory()->pengelola()->create(['status' => StatusUser::Aktif]);
+
+        $this->actingAs($penghuni)
+            ->get(route('penghuni.dashboard'))
+            ->assertOk()
+            ->assertSee(route('penghuni.pengaturan.index'), false)
+            ->assertSee('Pengaturan');
+
+        $this->actingAs($penghuni)
+            ->get(route('penghuni.pengaturan.index'))
+            ->assertOk()
+            ->assertSee('nav-link px-3 py-2 active"', false);
+
+        $this->actingAs($pengelola)
+            ->get(route('pengelola.dashboard'))
+            ->assertOk()
+            ->assertDontSee(route('penghuni.pengaturan.index'), false);
     }
 }

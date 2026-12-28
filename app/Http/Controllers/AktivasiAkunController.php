@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AktivasiAkunRequest;
 use App\Services\AktivasiAkunService;
+use App\Support\KontakWhatsapp;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -31,13 +32,18 @@ class AktivasiAkunController extends Controller
         return view('auth.aktivasi', [
             'token' => $token,
             'nama' => $aktivasi->user?->name,
+            'nomorWhatsappValid' => KontakWhatsapp::normalisasi($aktivasi->user?->no_hp) !== null,
         ]);
     }
 
     public function simpan(AktivasiAkunRequest $request, string $token): RedirectResponse
     {
         try {
-            $this->aktivasiAkunService->aktifkan($token, $request->validated('password'));
+            $this->aktivasiAkunService->aktifkan(
+                $token,
+                $request->validated('password'),
+                $request->boolean('persetujuan_whatsapp'),
+            );
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }

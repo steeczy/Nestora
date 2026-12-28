@@ -22,6 +22,7 @@ class AktivasiAkunRequest extends FormRequest
     {
         return [
             'password' => ['required', 'string', 'confirmed', Password::min(8)],
+            'persetujuan_whatsapp' => ['sometimes', 'boolean'],
         ];
     }
 
